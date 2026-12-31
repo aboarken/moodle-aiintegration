@@ -42,7 +42,7 @@ Principles:
 
 | Decision | Default | Notes |
 |---|---|---|
-| Minimum Moodle version | 4.5 LTS | Also support and test the latest stable 5.x. Confirm current releases at moodledev.io. Moodle 5.1+ moved web-served code under `public/`; never hard-code paths or URLs, build them with `moodle_url` and `$CFG`. |
+| Supported Moodle versions | 4.5 LTS, 5.0, 5.1, 5.2, and 5.3 | Every version in this range is declared in `version.php` (`$plugin->requires` for 4.5, `$plugin->supported` covering 4.5 to 5.3), tested in CI, and listed in the support matrix. Confirm release details and each version's requirements at moodledev.io. Moodle 5.1+ moved web-served code under `public/`; never hard-code paths or URLs, build them with `moodle_url` and `$CFG`. Where an API differs between versions, branch on the version inside a small wrapper rather than dropping the older version. |
 | PHP versions | Whatever each supported Moodle version requires | |
 | Licence | GPL v3 or later | The repository currently contains a GPL v2 `LICENSE` file; replace it. |
 | Authentication, phase 1 | Personal access token sent as `Authorization: Bearer` | Works with developer-style clients that accept a custom header (for example Claude Code, Gemini CLI, IDE clients, config-file based desktop clients). |
@@ -314,7 +314,7 @@ In addition to everything above:
 
 - Follow https://moodledev.io/ and the Moodle coding style. Use the Access, Context, External, File, Database (DML/DDL with `install.xml` and `upgrade.php`), Events, Hooks, Privacy, Forms, Cache, Task, and Output APIs as appropriate. All user-facing text in language strings. Clean uninstall.
 - **Development environment:** run a real Moodle (for example with moodle-docker) so tests execute. If the environment cannot run Moodle, say so plainly and mark everything as untested rather than implying otherwise.
-- **CI:** GitHub Actions with `moodle-plugin-ci`, running lint, code checker, PHPDoc checker, validation, savepoints, Mustache lint, PHPUnit, and Behat across a matrix of supported Moodle versions, PHP versions, and both PostgreSQL and MariaDB/MySQL.
+- **CI:** GitHub Actions with `moodle-plugin-ci`, running lint, code checker, PHPDoc checker, validation, savepoints, Mustache lint, PHPUnit, and Behat across a matrix of every supported Moodle version (4.5, 5.0, 5.1, 5.2, 5.3), the PHP versions each one supports, and both PostgreSQL and MariaDB/MySQL.
 - **PHPUnit:** token lifecycle; authentication failure modes; every tool against several roles (manager, editing teacher, non-editing teacher, student, unenrolled user) and several courses, asserting both the returned result and the resulting Moodle state; group and visibility restrictions; rate limiting; confirmation flow; bulk partial failure; file validation; audit records; privacy provider; plugin discovery; bridge schema conversion; adapter registration, compatibility, and failure isolation.
 - **Negative tests are as important as positive ones:** for each write tool, at least one test proving an unauthorised user is refused and nothing changed.
 - **Protocol tests:** an end-to-end test that speaks real HTTP JSON-RPC to the endpoint through initialize, list, and call; plus a documented manual check with the MCP Inspector and real clients.
