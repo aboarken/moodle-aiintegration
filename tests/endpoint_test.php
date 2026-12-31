@@ -23,6 +23,8 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/fixtures/mcp_testcase.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\mcp\endpoint::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\auth\authenticator::class)]
 /**
  * Tests for the transport layer and per-request authentication.
  *
@@ -32,8 +34,6 @@ require_once(__DIR__ . '/fixtures/mcp_testcase.php');
  * @covers     \local_aiintegration\mcp\endpoint
  * @covers     \local_aiintegration\auth\authenticator
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(endpoint::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(auth\authenticator::class)]
 final class endpoint_test extends mcp_testcase {
     /** @var array A valid ping message. */
     private const PING = ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'ping'];

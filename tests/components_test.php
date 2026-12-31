@@ -21,6 +21,10 @@ use local_aiintegration\execution\schema_validator;
 use local_aiintegration\execution\tool_exception;
 use local_aiintegration\ratelimit\limiter;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\ratelimit\limiter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\execution\schema_validator::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\audit\logger::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\config::class)]
 /**
  * Tests for the small building blocks: rate limiter, schema validator, audit logger and settings.
  *
@@ -32,10 +36,6 @@ use local_aiintegration\ratelimit\limiter;
  * @covers     \local_aiintegration\audit\logger
  * @covers     \local_aiintegration\config
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(limiter::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(schema_validator::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(logger::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(config::class)]
 final class components_test extends \advanced_testcase {
     public function test_rate_limiter_windows(): void {
         $this->resetAfterTest();

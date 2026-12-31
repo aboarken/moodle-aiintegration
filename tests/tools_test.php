@@ -23,6 +23,10 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/fixtures/mcp_testcase.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\tools\core\get_current_user::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\tools\core\list_my_courses::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\tools\core\get_course_contents::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\permission\engine::class)]
 /**
  * Tests for the built-in tools, run through the endpoint as different users.
  *
@@ -34,10 +38,6 @@ require_once(__DIR__ . '/fixtures/mcp_testcase.php');
  * @covers     \local_aiintegration\tools\core\get_course_contents
  * @covers     \local_aiintegration\permission\engine
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(tools\core\get_current_user::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(tools\core\list_my_courses::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(tools\core\get_course_contents::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(permission\engine::class)]
 final class tools_test extends mcp_testcase {
     /**
      * Call a tool, expect success and check the result against the tool's output schema.

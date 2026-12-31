@@ -22,6 +22,7 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/fixtures/mcp_testcase.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\token\manager::class)]
 /**
  * Tests for the token manager.
  *
@@ -30,7 +31,6 @@ require_once(__DIR__ . '/fixtures/mcp_testcase.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_aiintegration\token\manager
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(manager::class)]
 final class token_manager_test extends mcp_testcase {
     public function test_create_stores_only_a_hash(): void {
         global $DB;

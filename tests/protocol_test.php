@@ -25,6 +25,9 @@ defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/fixtures/mcp_testcase.php');
 require_once(__DIR__ . '/fixtures/fake_tool.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\mcp\server::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\execution\executor::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\registry\registry::class)]
 /**
  * Tests for the MCP protocol layer.
  *
@@ -35,9 +38,6 @@ require_once(__DIR__ . '/fixtures/fake_tool.php');
  * @covers     \local_aiintegration\execution\executor
  * @covers     \local_aiintegration\registry\registry
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(server::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(execution\executor::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(registry\registry::class)]
 final class protocol_test extends mcp_testcase {
     /** @var string Plaintext read-only token of a teacher. */
     private string $token;

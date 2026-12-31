@@ -23,6 +23,7 @@ use core_privacy\local\request\writer;
 use local_aiintegration\audit\logger;
 use local_aiintegration\token\manager;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_aiintegration\privacy\provider::class)]
 /**
  * Tests for the privacy provider.
  *
@@ -31,7 +32,6 @@ use local_aiintegration\token\manager;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_aiintegration\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     /**
      * Create a teacher with one token and one audit record of a tool call.
