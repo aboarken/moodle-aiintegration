@@ -1,0 +1,41 @@
+# Security and threat model
+
+Status: outline, covering what exists at the end of Phase 1. It grows with each phase and becomes the security test
+report in Phase 7. Every mitigation listed as implemented has an automated test, named in the last column.
+
+## Principles
+
+- A request runs as the Moodle user who owns the token, with that user's real permissions. There is no parameter or
+  header that selects another user.
+- Every request is authenticated and authorised from scratch. Nothing about a credential or a user is cached.
+- The integration is off until an administrator enables it.
+
+## Threats and mitigations
+
+| Threat | Mitigation | Status | Test |
+|---|---|---|---|
+| Token stolen from the database or a backup | Only a SHA-256 hash is stored. Tokens are 256 bits of randomness, so the hash cannot be reversed by guessing. | Implemented | `token_manager_test::test_create_stores_only_a_hash` |
+| Token leaked through logs | The plaintext is returned once to the page that shows it and is never written to the audit log, events or error messages. | Implemented | same, and `endpoint_test::test_unusable_credentials_are_rejected_identically` |
+| Token stolen from a user's device | Short validity (8 hours by default), read-only scope by default, optional IP restriction, immediate revocation by the owner or an authorised administrator. | Implemented | `endpoint_test::test_revocation_takes_effect_on_next_request`, `test_ip_restrictions` |
+| Token keeps working after the account changes | Suspension, deletion, disabled sign-in method, lost capability, forced password change, unaccepted site policy and maintenance mode are checked on every request. | Implemented | `endpoint_test::test_account_state_is_rechecked_on_every_request` |
+| Token guessing | Failed authentications are throttled per IP address. All failures return the same response. | Implemented | `endpoint_test::test_repeated_authentication_failures_are_throttled` |
+| Administrator token used as a master key | Site administrators cannot have tokens unless a separate setting is turned on. | Implemented | `token_manager_test::test_who_may_have_a_token` |
+| Token created while impersonating a user | Token creation is refused during "log in as". | Implemented | `token_manager_test::test_no_token_while_logged_in_as` |
+| Read-only token used to change data | Write tools are hidden from read-only tokens and refused again at execution. | Implemented (no write tools exist yet; tested with a test tool) | `protocol_test::test_read_only_token_cannot_reach_write_tools` |
+| Access to courses or activities hidden from the user | Access is decided by Moodle's own login and visibility checks. Hidden or restricted items are omitted. | Implemented for the three tools | `tools_test::test_get_course_contents_hides_what_the_user_cannot_see` |
+| Discovering that a hidden object exists | A missing course and a forbidden course return the same error. | Implemented | `tools_test::test_get_course_contents_denies_without_revealing_existence` |
+| Privilege escalation through tool parameters | Arguments are validated against a strict schema that rejects unknown properties. | Implemented | `components_test::test_schema_validator_rejects` |
+| Cross-site requests and DNS rebinding from a browser | The `Origin` header must be the site itself or an administrator-approved origin. No cookies are used. | Implemented | `endpoint_test::test_origin_validation` |
+| Denial of service | Per-token and per-user rate limits, request size limit checked before parsing, time limit per request. | Implemented | `endpoint_test::test_request_rate_limits`, `test_size_and_content_type` |
+| Information leak through error messages | Internal exceptions are reported as a generic error with a code; details go to the server log only. | Implemented | `protocol_test::test_internal_failures_do_not_leak_details` |
+| Prompt injection through Moodle content | Tool names, descriptions and schemas are static. User-written text is returned only in data fields, labelled as untrusted in the schema, and the server instructions tell the model to treat it as data. | Partly implemented. This reduces the risk; it cannot remove it, because the server does not control the model. Confirmation of sensitive operations (Phase 3) is the main defence. | `protocol_test::test_tool_definitions` |
+| Malicious AI client | A client can do whatever its token allows. Scope, expiry, rate limits and the audit log bound and record it. Confirmation in the Moodle interface for sensitive operations is planned (Phase 3). | Partly implemented | |
+| Malicious adapter or tool description | Not applicable yet: third-party tools arrive in Phase 4, with administrator review of every definition. | Planned | |
+| Server-side request forgery | Not applicable yet: no tool fetches URLs. | Planned (Phase 3) | |
+
+## Known limitations
+
+- The rate limiter uses Moodle's cache without locking. Under heavy concurrency a few requests above the limit can pass.
+- Rate limit counters live in the application cache. On a multi-server site they are only shared if that cache is.
+- The "last client" label is self-reported by the client and is shown for convenience only.
+- Tokens are bearer credentials: anyone holding one can use it until it expires or is revoked.
