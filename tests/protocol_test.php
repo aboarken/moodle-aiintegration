@@ -31,6 +31,9 @@ require_once(__DIR__ . '/fixtures/fake_tool.php');
  * @package    local_aiintegration
  * @copyright  2026 Moodle AI Integration contributors
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_aiintegration\mcp\server
+ * @covers     \local_aiintegration\execution\executor
+ * @covers     \local_aiintegration\registry\registry
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(server::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(execution\executor::class)]

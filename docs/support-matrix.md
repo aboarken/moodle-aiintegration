@@ -4,16 +4,17 @@ Last updated at the end of Phase 1. "Tested" means the automated tests pass on t
 
 ## Moodle versions
 
-| Moodle | PHP | Database | PHPUnit suite | Real site over HTTP |
-|---|---|---|---|---|
-| 4.5 LTS (4.5.17+) | 8.3 | PostgreSQL 16 | Passes | Tested |
-| 5.0 | | | Not run yet | Not run yet |
-| 5.1 | | | Not run yet | Not run yet |
-| 5.2 | | | Not run yet | Not run yet |
-| 5.3 (5.3.2+) | 8.3 | PostgreSQL 17 | Passes | Tested |
+| Moodle | PHPUnit suite, local | PHPUnit suite, CI | Real site over HTTP |
+|---|---|---|---|
+| 4.5 LTS | Passes (PHP 8.3, PostgreSQL 16) | Passes (PHP 8.1 + PostgreSQL 13; PHP 8.3 + MariaDB 10.6) | Tested |
+| 5.0 | Not run | Passes (PHP 8.2 + PostgreSQL 14) | Not run |
+| 5.1 | Not run | Passes (PHP 8.2 + MariaDB 10.11) | Not run |
+| 5.2 | Not run | Passes (PHP 8.3 + PostgreSQL 16) | Not run |
+| 5.3 | Passes (PHP 8.3, PostgreSQL 17) | Passes (PHP 8.3 + PostgreSQL 17; PHP 8.4 + MariaDB 11.4) | Tested |
 
-The CI workflow in `.github/workflows/ci.yml` covers all five versions, including MariaDB and the minimum PHP version
-of each. It has not run yet, so 5.0 to 5.2, MariaDB/MySQL, and PHP 8.1, 8.2 and 8.4 are unverified.
+CI is the GitHub Actions workflow in `.github/workflows/ci.yml`, which also runs PHP lint, the Moodle code checker,
+the PHPDoc checker, plugin validation, the savepoint check and the Mustache lint on every row. MySQL, SQL Server and
+Aurora are not tested.
 
 ## MCP protocol
 

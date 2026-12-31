@@ -29,6 +29,8 @@ require_once(__DIR__ . '/fixtures/mcp_testcase.php');
  * @package    local_aiintegration
  * @copyright  2026 Moodle AI Integration contributors
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_aiintegration\mcp\endpoint
+ * @covers     \local_aiintegration\auth\authenticator
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(endpoint::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(auth\authenticator::class)]

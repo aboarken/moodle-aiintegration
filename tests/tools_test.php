@@ -29,6 +29,10 @@ require_once(__DIR__ . '/fixtures/mcp_testcase.php');
  * @package    local_aiintegration
  * @copyright  2026 Moodle AI Integration contributors
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_aiintegration\tools\core\get_current_user
+ * @covers     \local_aiintegration\tools\core\list_my_courses
+ * @covers     \local_aiintegration\tools\core\get_course_contents
+ * @covers     \local_aiintegration\permission\engine
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(tools\core\get_current_user::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(tools\core\list_my_courses::class)]

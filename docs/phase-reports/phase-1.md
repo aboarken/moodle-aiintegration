@@ -24,6 +24,7 @@
 |---|---|
 | PHPUnit, Moodle 5.3, `vendor/bin/phpunit --testsuite local_aiintegration_testsuite` | 53 tests, 647 assertions, all pass |
 | PHPUnit, Moodle 4.5, same command | 53 tests, 647 assertions, all pass |
+| GitHub Actions (`moodle-plugin-ci`) on Moodle 4.5, 5.0, 5.1, 5.2 and 5.3, PostgreSQL and MariaDB, PHP 8.1 to 8.4 | See the latest run on the branch; PHPUnit passed on all seven combinations in the first run |
 | Moodle coding style, `phpcs --standard=moodle` (moodle-cs 3.x) | No errors or warnings |
 | Fresh site installation with the plugin present, both versions | Succeeds |
 | Browser: user generates a token, token shown once, gone after reload; student is refused; revoke works | Pass on both versions |
@@ -37,9 +38,8 @@ error in the settings page, and the settings page being registered for users wit
 
 ## Not verified
 
-- The GitHub Actions workflow has not run. Moodle 5.0, 5.1 and 5.2, MariaDB/MySQL, and PHP 8.1, 8.2 and 8.4 are
-  therefore untested.
-- `moodle-plugin-ci` checks other than the code style check (PHPDoc checker, `validate`, Mustache lint) have not run.
+- MySQL, SQL Server and Aurora have not been tested; CI uses PostgreSQL and MariaDB.
+- Moodle 5.0, 5.1 and 5.2 were tested by the automated suite only, not on a running site.
 - No named AI assistant (Claude, ChatGPT, Gemini) has been connected. Only the official SDK client was used.
 - The 2026-07-28 protocol form has not been exercised by a third-party client.
 - No Behat tests exist yet; the browser checks above were scripted by hand and are not in the repository.

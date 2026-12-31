@@ -29,6 +29,7 @@ use local_aiintegration\token\manager;
  * @package    local_aiintegration
  * @copyright  2026 Moodle AI Integration contributors
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_aiintegration\privacy\provider
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {

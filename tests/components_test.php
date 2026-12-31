@@ -27,6 +27,10 @@ use local_aiintegration\ratelimit\limiter;
  * @package    local_aiintegration
  * @copyright  2026 Moodle AI Integration contributors
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_aiintegration\ratelimit\limiter
+ * @covers     \local_aiintegration\execution\schema_validator
+ * @covers     \local_aiintegration\audit\logger
+ * @covers     \local_aiintegration\config
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(limiter::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(schema_validator::class)]
