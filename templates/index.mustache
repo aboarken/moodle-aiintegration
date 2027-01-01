@@ -1,0 +1,187 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_aiintegration/index
+
+    The AI Integrations page: status, access tokens, connection details and recent activity of the current user.
+
+    Example context (json):
+    {
+        "available": true,
+        "unavailablereason": "",
+        "loggedinas": false,
+        "endpoint": "https://moodle.example.com/local/aiintegration/mcp.php",
+        "haspending": true,
+        "pending": [{"tool": "moodle_delete_activity", "action": "Delete the page \"Old notes\".",
+            "details": [{"name": "cmid", "value": "12"}], "expires": "14 mins", "approveurl": "#", "rejecturl": "#"}],
+        "hasnewtoken": true,
+        "newtoken": "mai_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
+        "hastokens": true,
+        "tokens": [{
+            "id": 1, "name": "Laptop", "hint": "mai_AbCd...dEfG", "isoauth": false, "scope": "Read-only", "toolsets": "Courses, Grades", "created": "31/12/26, 10:00",
+            "expires": "31/12/26, 18:00", "remaining": "7 hours 59 mins", "lastused": "Never", "lastclient": "",
+            "status": "Active", "active": true, "revokeurl": "#"
+        }],
+        "hasactivity": true,
+        "activity": [{"time": "31/12/26, 10:05", "what": "moodle_list_my_courses", "client": "ExampleClient 1.0",
+            "status": "Success", "success": true}],
+        "formhtml": "<form></form>",
+        "configexample": "{}"
+    }
+}}
+<div class="local_aiintegration">
+    {{^available}}
+        <div class="alert alert-warning" role="alert">{{unavailablereason}}</div>
+    {{/available}}
+    {{#loggedinas}}
+        <div class="alert alert-warning" role="alert">{{#str}}error:loginas, local_aiintegration{{/str}}</div>
+    {{/loggedinas}}
+
+    {{#available}}
+        <p>{{#str}}intro, local_aiintegration{{/str}}</p>
+    {{/available}}
+
+    {{#hasnewtoken}}
+        <div class="alert alert-success" role="status">
+            <h3 class="h5">{{#str}}newtoken, local_aiintegration{{/str}}</h3>
+            <p>{{#str}}newtoken_desc, local_aiintegration{{/str}}</p>
+            <div class="d-flex flex-wrap align-items-center">
+                <code id="local_aiintegration_newtoken" class="p-2 me-2 mr-2 text-break bg-white border rounded">{{newtoken}}</code>
+                <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
+                        data-clipboard-target="#local_aiintegration_newtoken"
+                        data-clipboard-success-message="{{#str}}copied, local_aiintegration{{/str}}">
+                    {{#str}}copytoken, local_aiintegration{{/str}}
+                </button>
+            </div>
+        </div>
+    {{/hasnewtoken}}
+
+    {{#haspending}}
+        <div class="alert alert-info" role="region" aria-labelledby="local_aiintegration_pending">
+            <h3 class="h5" id="local_aiintegration_pending">{{#str}}pendingactions, local_aiintegration{{/str}}</h3>
+            <p>{{#str}}pendingactions_desc, local_aiintegration{{/str}}</p>
+            {{#pending}}
+                <div class="border rounded bg-white p-3 mb-2">
+                    <p class="mb-1"><strong>{{action}}</strong></p>
+                    <dl class="mb-2">
+                        {{#details}}
+                            <dt>{{name}}</dt>
+                            <dd class="text-break">{{value}}</dd>
+                        {{/details}}
+                    </dl>
+                    <p class="text-muted mb-2"><code>{{tool}}</code> &middot; {{#str}}timeremaining, local_aiintegration, {{expires}}{{/str}}</p>
+                    <a class="btn btn-primary" href="{{approveurl}}">{{#str}}approve, local_aiintegration{{/str}}</a>
+                    <a class="btn btn-secondary" href="{{rejecturl}}">{{#str}}reject, local_aiintegration{{/str}}</a>
+                </div>
+            {{/pending}}
+        </div>
+    {{/haspending}}
+
+    <h3 class="h4 mt-4">{{#str}}yourtokens, local_aiintegration{{/str}}</h3>
+    {{#hastokens}}
+        <div class="table-responsive">
+            <table class="table table-sm generaltable">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}tokenname, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}tokenid, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}scope, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}created, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}expires, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}lastused, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}status{{/str}}</th>
+                        <th scope="col"><span class="sr-only visually-hidden">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#tokens}}
+                        <tr>
+                            <th scope="row">{{{name}}}</th>
+                            <td>{{#isoauth}}{{#str}}oauth:connectedapp, local_aiintegration{{/str}}{{/isoauth}}{{^isoauth}}<code>{{hint}}</code>{{/isoauth}}</td>
+                            <td>{{scope}}{{#toolsets}}<br><small class="text-muted">{{toolsets}}</small>{{/toolsets}}</td>
+                            <td>{{created}}</td>
+                            <td>{{expires}}{{#remaining}}<br><small class="text-muted">{{#str}}timeremaining, local_aiintegration, {{remaining}}{{/str}}</small>{{/remaining}}</td>
+                            <td>{{lastused}}{{#lastclient}}<br><small class="text-muted">{{{lastclient}}}</small>{{/lastclient}}</td>
+                            <td>{{status}}</td>
+                            <td>
+                                {{#active}}
+                                    <a class="btn btn-sm btn-outline-danger" href="{{revokeurl}}">{{#str}}revoke, local_aiintegration{{/str}}</a>
+                                {{/active}}
+                            </td>
+                        </tr>
+                    {{/tokens}}
+                </tbody>
+            </table>
+        </div>
+    {{/hastokens}}
+    {{^hastokens}}
+        <p class="text-muted">{{#str}}notokens, local_aiintegration{{/str}}</p>
+    {{/hastokens}}
+
+    {{#available}}
+        {{^loggedinas}}
+            <h3 class="h4 mt-4">{{#str}}generatetoken, local_aiintegration{{/str}}</h3>
+            {{{formhtml}}}
+
+            <h3 class="h4 mt-4">{{#str}}connect, local_aiintegration{{/str}}</h3>
+            <p>{{#str}}connect_desc, local_aiintegration{{/str}}</p>
+            <div class="d-flex flex-wrap align-items-center mb-3">
+                <code id="local_aiintegration_endpoint" class="p-2 me-2 mr-2 text-break border rounded">{{endpoint}}</code>
+                <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
+                        data-clipboard-target="#local_aiintegration_endpoint"
+                        data-clipboard-success-message="{{#str}}copied, local_aiintegration{{/str}}">
+                    {{#str}}copyurl, local_aiintegration{{/str}}
+                </button>
+            </div>
+            <p>{{#str}}connect_config, local_aiintegration{{/str}}</p>
+            <pre class="p-2 border rounded"><code>{{configexample}}</code></pre>
+            <p class="text-muted">{{#str}}connect_clients, local_aiintegration{{/str}}</p>
+        {{/loggedinas}}
+    {{/available}}
+
+    <h3 class="h4 mt-4">{{#str}}recentactivity, local_aiintegration{{/str}}</h3>
+    {{#hasactivity}}
+        <div class="table-responsive">
+            <table class="table table-sm generaltable">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}time{{/str}}</th>
+                        <th scope="col">{{#str}}activity_what, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}client, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}status{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#activity}}
+                        <tr>
+                            <td>{{time}}</td>
+                            <td>{{{what}}}</td>
+                            <td>{{{client}}}</td>
+                            <td>{{status}}</td>
+                        </tr>
+                    {{/activity}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasactivity}}
+    {{^hasactivity}}
+        <p class="text-muted">{{#str}}noactivity, local_aiintegration{{/str}}</p>
+    {{/hasactivity}}
+</div>
+{{#js}}
+require(['core/copy_to_clipboard']);
+{{/js}}

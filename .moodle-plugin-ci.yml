@@ -1,0 +1,5 @@
+# The example adapter is a separate plugin kept in this repository. Its files declare their own package name,
+# so the checks that compare it with this plugin's name skip that directory. It is tested by its own CI step.
+filter:
+  notPaths:
+    - examples
