@@ -91,6 +91,10 @@ class registry {
         \local_aiintegration\tools\core\create_choice::class,
         \local_aiintegration\tools\core\create_glossary::class,
         \local_aiintegration\tools\core\add_glossary_entry::class,
+        \local_aiintegration\tools\core\copy_course::class,
+        \local_aiintegration\tools\core\list_course_competencies::class,
+        \local_aiintegration\tools\core\list_learning_plans::class,
+        \local_aiintegration\tools\core\list_course_log::class,
     ];
 
     /** @var string The toolset that is always available. */
@@ -98,7 +102,7 @@ class registry {
 
     /** @var string[] Toolsets an administrator can switch on and off, and a user can limit a token to. */
     public const OPTIONAL_TOOLSETS = ['courses', 'content', 'users', 'communication', 'grades', 'calendar', 'completion',
-        'bulk', 'assessment', 'moreactivities', 'backup'];
+        'bulk', 'assessment', 'moreactivities', 'backup', 'competencies', 'reports'];
 
     /** @var tool[]|null Extra tools registered for tests. */
     private static ?array $testtools = null;
