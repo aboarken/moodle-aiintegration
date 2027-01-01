@@ -1,7 +1,8 @@
 # Security and threat model
 
-Status: outline, covering what exists at the end of Phase 4. It grows with each phase and becomes the security test
-report in Phase 7. Every mitigation listed as implemented has an automated test, named in the last column.
+Status: current for release 0.7.0. Every mitigation listed as implemented has an automated test, named in the last
+column. The results of running them, and of the manual checks, are in the
+[security test report](security-test-report.md).
 
 ## Principles
 
@@ -53,7 +54,21 @@ report in Phase 7. Every mitigation listed as implemented has an automated test,
 | Adapter calling internals or bypassing permissions | Adapters are ordinary Moodle plugins, installed by an administrator; there is no way to upload or paste code. The SDK makes the checked path the short path, but an installed adapter is trusted code, like any plugin. | Implemented; residual risk stated | |
 | A broken or incompatible adapter taking the service down | Failures are contained per plugin and recorded; incompatible versions are switched off, retested, and reported to administrators. | Implemented | `provider_test::test_failing_adapter_is_isolated`, `test_incompatible_adapter_is_switched_off_and_reported` |
 | A plugin's web service function doing more than its description says | The function runs as the user and does its own checks; the administrator can require confirmation for it and restrict it with an additional capability. The preview cannot say more than the call itself. | Implemented; residual risk stated | `provider_test::test_external_function_bridge` |
-| Server-side request forgery | Not applicable yet: no tool fetches URLs. | Planned (Phase 3) | |
+| Server-side request forgery through tools | No tool fetches a URL. Uploading a file by link was not built for this reason; files arrive inside the request. | Not applicable | |
+| One tool forgotten when the others were secured | Two sweeps call every built-in tool with the same attack: as a teacher of another course, and as a student of the course. Each call must be refused with a neutral answer and leave 21 database tables unchanged. A tool added later is covered automatically. | Implemented | `security_test::test_no_tool_reaches_into_a_course_the_user_is_not_in`, `test_a_student_cannot_change_the_course_through_any_tool` |
+| Acting as someone else through arguments, headers or metadata | Identity comes only from the credential. Unknown arguments are rejected; user-naming headers, cookies and `_meta` fields are ignored. | Implemented | `security_test::test_the_caller_cannot_name_another_user_as_the_actor` |
+| SQL, path, template and markup injection through arguments | Arguments only reach Moodle's parameterised database and file APIs; file names are matched against the files of one resource, never used as paths; stored rich text is purified. | Implemented | `security_test::test_hostile_strings_in_arguments_are_harmless`, `communication_test::test_course_files` |
+| Private text ending up in logs | The audit log records text only for a fixed list of label arguments (a search query, a name, a type); everything else, including all arguments of third-party tools, is recorded as a length. Used, rejected and expired confirmations keep no preview. | Implemented | `security_test::test_nothing_sensitive_is_recorded`, `components_test::test_audit_argument_summary_keeps_identifiers_and_drops_payload` |
+| A tool understating how dangerous it is | Read tools have no code path that changes data. Deleting, grades, enrolment, bulk and outbound messages are checked to be classed sensitive. | Implemented | `security_test::test_every_tool_declares_how_dangerous_it_is` |
+| Unbounded bulk operations | At most 20 items (setting), only create and update tools, one preview for the whole batch, each item checked and audited on its own. | Implemented | `bulk_jobs_test::test_bulk_limits_and_refusals` |
+| Background job outliving the user's rights, or read by someone else | A job runs as its owner and repeats the permission check when it runs; only the owner can read its status. | Implemented | `bulk_jobs_test::test_course_backup_runs_in_the_background` |
+| Grades changed where the tool cannot do it faithfully | Grading is refused for anonymous marking, marking workflows, scales and advanced grading; locked items and totals cannot be set. | Implemented | `assessment_test::test_grade_assignment_submission`, `test_update_grade` |
+| Students seeing quiz questions or other students' work in advance | Listing questions needs permission to edit the quiz; submissions and results need the grading and report permissions. | Implemented | `more_activities_test::test_quiz_tools_refuse`, `assessment_test::test_list_and_read_submissions` |
+| Using messaging to reach or probe arbitrary users | Moodle's own rule decides who may be messaged; a missing user and a forbidden one get the same answer; always confirmed. | Implemented | `communication_test::test_send_message` |
+| Course log exposing more than the Logs report | Same permission as the report, own groups only in separate-groups courses, no IP addresses, no anonymous events. | Implemented | `breadth_test::test_course_log` |
+| A third-party web service function that lets the caller name the acting user | Cannot be prevented for the automatic route: the function decides. Shown as the reason to prefer an adapter; the Attendance adapter records the signed-in user only. | Residual risk for the web service route; implemented in the adapter | `local_aiattendance` `adapter_test::test_taking_attendance` |
+| Cross-site request forgery against the management pages | Every state-changing page action requires Moodle's session key. | Implemented | Manual: forged requests refused on real sites (see the report); Behat covers the legitimate paths |
+| Management pages open to the wrong people | Moodle's admin page setup with dedicated capabilities; the user page needs the `use` capability. | Implemented | Manual on real sites; `behat: administration.feature`, `user_tokens.feature` |
 
 ## Known limitations
 
@@ -61,3 +76,9 @@ report in Phase 7. Every mitigation listed as implemented has an automated test,
 - Rate limit counters live in the application cache. On a multi-server site they are only shared if that cache is.
 - The "last client" label is self-reported by the client and is shown for convenience only.
 - Tokens are bearer credentials: anyone holding one can use it until it expires or is revoked.
+- Without "Approve sensitive operations in Moodle", the confirmation step relies on the assistant showing the preview
+  to the user. An assistant that has been misled by text planted in Moodle content can confirm by itself.
+- Whatever an assistant reads is sent to the AI provider the user chose. The plugin cannot control what happens there.
+- An installed adapter is trusted code, like any Moodle plugin.
+- A pending confirmation keeps its preview, which can quote a message about to be sent, until it is used, rejected or
+  expires (5 minutes, or 15 in strict mode), and until the next cleanup run after that.

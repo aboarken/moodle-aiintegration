@@ -1,0 +1,95 @@
+# Example workflows
+
+What a member of staff can ask an AI assistant once it is connected, and what happens in Moodle. Workflows marked
+**Run** were carried out against real Moodle 4.5 and 5.3 sites during development, either by Claude Code acting on the
+request in plain language or by a script calling the same tools in the same order. The others use tools that are tested
+individually but were not run as this sequence.
+
+Every step is subject to the user's Moodle permissions. If the user may not do something in Moodle, the tool refuses it.
+
+## 1. Find out where things stand (Run, Claude Code)
+
+> Who am I signed in as, and which courses do I teach?
+
+Tools: `moodle_get_current_user`, `moodle_list_my_courses`. Read-only token is enough.
+
+## 2. Add material and tidy up (Run, Claude Code)
+
+> In Biology 101, add a note in section 4 that lab coats are required next week. Then delete the "Field trip" choice.
+
+Tools: `moodle_search_courses` or `moodle_list_my_courses`, `moodle_get_course_contents`, `moodle_create_label`,
+`moodle_delete_activity`. The label is created at once. The deletion first returns a preview ("Delete the choice
+'Field trip'... it goes to the recycle bin"); it happens when the assistant confirms. The audit log shows the preview
+and the deletion as separate lines.
+
+## 3. Prepare a week (Run, script)
+
+> Create a section called "Week 3: Cells", add a page with these notes, and an assignment "Cell essay" due next Friday.
+
+Tools: `moodle_create_section`, `moodle_create_page`, `moodle_create_assignment`. Text can be given as Markdown; it is
+converted to clean HTML.
+
+## 4. Announce something (Run, script)
+
+> Tell everyone in Biology 101 that Thursday's class moves to room 12.
+
+Tool: `moodle_post_forum_discussion` with the course's Announcements forum. Always previewed, because it sends email
+to the whole course and cannot be recalled.
+
+## 5. See who has fallen behind (Run, script)
+
+> Who in Biology 101 has not completed the safety quiz? Has Sam been active in the course this week?
+
+Tools: `moodle_get_activity_completion` or `moodle_list_course_completion` for the first question. The second needs the
+"Course logs" toolset: `moodle_list_course_log` filtered by user.
+
+## 6. Grade assignments (Run, script; needs the "Grading and assessment" toolset)
+
+> Show me the submissions for "Cell essay" that still need grading. Give Sam 88 with the feedback "Clear and well argued."
+
+Tools: `moodle_list_assignment_submissions`, `moodle_get_assignment_submission`, `moodle_grade_assignment_submission`.
+Grading is always previewed. Assignments with anonymous marking, marking workflows, scales or rubrics are refused and
+have to be graded in Moodle.
+
+## 7. Build a quiz (Run, script, then taken by a student in a browser; needs "More activity types")
+
+> Make a quiz "Cells check" in week 3 with these four questions.
+
+Tools: `moodle_create_quiz`, `moodle_add_quiz_question` (multiple choice, true/false, short answer, essay),
+`moodle_list_quiz_questions`. Later: `moodle_list_quiz_attempts` for the results.
+
+## 8. The same change in several places (Run, script)
+
+> Add the note "Reading week: no classes" to sections 1 and 2 of Biology 101 and to the first section of Chemistry 101.
+
+Tool: `moodle_run_bulk` with `moodle_create_label`, up to 20 items. The whole batch is previewed once. Each item is
+checked separately; a course the user may not edit is reported as failed and the others are still done.
+
+## 9. Reuse a course (Run, script, as a manager; needs "Course backup and copy")
+
+> Copy Biology 101 into a new course "Biology 101 (next term)" starting 1 September, hidden from students.
+
+Tool: `moodle_copy_course`. The copy is made by Moodle in the background, without students or their work.
+`moodle_get_course` shows when it is finished.
+
+## 10. Take attendance (Run, script; needs the Attendance plugin, the Attendance adapter and approval)
+
+> Mark everyone present in today's Biology session except Ben, who is absent.
+
+Tools: `mod_attendance_list_sessions`, `mod_attendance_get_register`, `mod_attendance_take_attendance`. Previewed,
+because attendance can count towards grades.
+
+## 11. Message a student
+
+> Send Sam a message that his essay has been graded.
+
+Tool: `moodle_send_message`. Previewed. Moodle decides whether the user may message that person.
+
+## What an assistant will be refused
+
+- Anything in a course the user is not in: the answer is the same as for a course that does not exist.
+- Changes with a read-only token.
+- Other people's grades, submissions or logs without the teacher's permission in that course, and members of other
+  groups in separate-groups courses.
+- Sensitive operations without the confirmation step.
+- Tools from plugins an administrator has not approved.

@@ -1,26 +1,29 @@
 # Support matrix
 
-Last updated at the end of Phase 4. "Tested" means the automated tests pass on that Moodle version.
+Last updated at the end of Phase 7 (release 0.7.0). "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
-| Moodle | PHPUnit suite, local | PHPUnit suite, CI | Real site over HTTP |
-|---|---|---|---|
-| 4.5 LTS | Passes (PHP 8.3, PostgreSQL 16) | Passes (PHP 8.1 + PostgreSQL 13; PHP 8.3 + MariaDB 10.6) | Tested |
-| 5.0 | Not run | Passes (PHP 8.2 + PostgreSQL 14) | Not run |
-| 5.1 | Not run | Passes (PHP 8.2 + MariaDB 10.11) | Not run |
-| 5.2 | Not run | Passes (PHP 8.3 + PostgreSQL 16) | Not run |
-| 5.3 | Passes (PHP 8.3, PostgreSQL 17) | Passes (PHP 8.3 + PostgreSQL 17; PHP 8.4 + MariaDB 11.4) | Tested |
+| Moodle | PHPUnit, local | PHPUnit and Behat, CI | Behat, local | Real site with MCP clients |
+|---|---|---|---|---|
+| 4.5 LTS | Passes (PHP 8.3, PostgreSQL 16) | PHP 8.1 + PostgreSQL 13; PHP 8.3 + MariaDB 10.6 | Passes | Tested |
+| 5.0 | Not run | PHP 8.2 + PostgreSQL 14 | Not run | Not run |
+| 5.1 | Not run | PHP 8.2 + MariaDB 10.11 | Not run | Not run |
+| 5.2 | Not run | PHP 8.3 + PostgreSQL 16 | Not run | Not run |
+| 5.3 | Passes (PHP 8.3, PostgreSQL 17) | PHP 8.3 + PostgreSQL 17; PHP 8.4 + MariaDB 11.4 | Passes | Tested |
 
-CI is the GitHub Actions workflow in `.github/workflows/ci.yml`, which also runs PHP lint, the Moodle code checker,
-the PHPDoc checker, plugin validation, the savepoint check and the Mustache lint on every row. MySQL, SQL Server and
-Aurora are not tested.
+CI is the GitHub Actions workflow in `.github/workflows/ci.yml`. On every row it runs PHP lint, the Moodle code
+checker, the PHPDoc checker, plugin validation, the savepoint check, the Mustache lint, PHPUnit, Behat, a check that
+every tool loads outside PHPUnit, and the example adapter's tests; on the 4.5 and 5.3 rows it also tests the Attendance
+adapter against the real Attendance plugin. See the [Phase 7 report](phase-reports/phase-7.md) for the result of the
+last run. MySQL, SQL Server and Aurora are not tested. Apache and nginx are not tested: the real sites ran on PHP's
+built-in web server.
 
 ## MCP protocol
 
 | Revision | Form | Status |
 |---|---|---|
-| 2026-07-28 | Per-request metadata, no handshake | Implemented. Tested with the plugin's own tests and hand-built HTTP requests. Not yet tested with a third-party client. |
+| 2026-07-28 | Per-request metadata, no handshake | Implemented. Tested with the plugin's own tests, hand-built HTTP requests, and Claude Code 2.1.358, which uses this form (`server/discover`, then `tools/list` and `tools/call`). |
 | 2025-11-25 | `initialize` handshake | Implemented. Tested with the official TypeScript SDK client. |
 | 2025-06-18, 2025-03-26 | `initialize` handshake | Implemented. Tested with the plugin's own tests only. |
 | 2024-11-05 (HTTP+SSE transport) | | Not supported. |

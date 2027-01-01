@@ -29,7 +29,7 @@ To give another role access, allow `local/aiintegration:use` for it in *Define r
 | Require HTTPS | On | Turn off only on a development site. |
 | Allowed token validity / default | 1 to 72 hours / 8 hours | |
 | Maximum active tokens per user | 5 | |
-| Enabled toolsets | all | Switch off groups of tools you do not want AI assistants to use. |
+| Enabled toolsets | Eight of thirteen | See the [administrator guide](admin-guide.md#toolsets). Grading, extra activity types, backup and copy, competencies and logs are off until you tick them. |
 | Allowed IP addresses | empty | Restricts where AI clients may connect from. |
 | Allowed browser origins | empty | Only needed for browser-based MCP clients hosted on another origin. |
 | Requests per minute, per token / per user | 60 / 120 | |
@@ -40,8 +40,8 @@ To give another role access, allow `local/aiintegration:use` for it in *Define r
 A token or connection must have read and write access before any change is possible, and every change is checked
 against the user's Moodle permissions.
 
-- **Sensitive operations** (deleting a course, section, activity or group; enrolling and unenrolling; posting to a
-  forum) always return a preview first and only run when the assistant calls again with the confirmation it was given.
+- **Sensitive operations** (deleting a course, section, activity or group; enrolling and unenrolling; grades; bulk
+  changes; forum posts and personal messages) always return a preview first and only run when the assistant calls again with the confirmation it was given.
 - **Confirm every change** extends that to ordinary changes such as creating a page.
 - **Approve sensitive operations in Moodle** makes them wait until the user approves on their *AI Integrations* page.
   Use this if you do not want to rely on the assistant showing the preview to the user honestly.
@@ -64,11 +64,16 @@ Approval never gives a user more than their Moodle permissions allow. After a pl
 definition changed wait for a new review, incompatible adapters are switched off, and administrators are notified.
 Adapters are installed like any other plugin; see the [adapter developer guide](adapter-guide.md).
 
+## Cron
+
+Course backups, course copies and large background jobs are carried out by Moodle's scheduled task runner (cron), like
+Moodle's own asynchronous backups. Expired tokens, used confirmations and old audit records are also removed by a
+scheduled task. Make sure cron runs on the site.
+
 ## Upgrading
 
 Toolsets added by a new version stay switched off on sites that already saved their toolset setting, so an upgrade
-never exposes new kinds of tools by itself. After upgrading, review **Enabled toolsets**. Version 0.4 adds "Creating
-and editing activities" and "Posting and messaging".
+never exposes new kinds of tools by itself. After upgrading, review **Enabled toolsets**.
 
 ## Sign-in for AI assistants (OAuth)
 
@@ -107,5 +112,6 @@ with 401, add `SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1` (or `CGIPass
 
 ## Uninstalling
 
-*Site administration > Plugins > Plugins overview > Uninstall*. This removes the plugin's two tables
-(`local_aiintegration_token`, `local_aiintegration_audit`), its settings and its capabilities.
+*Site administration > Plugins > Plugins overview > Uninstall*. This removes the plugin's seven tables (tokens, audit
+log, OAuth clients and codes, confirmations, plugin approvals and jobs), its settings and its capabilities. Content
+that assistants created in courses is ordinary Moodle content and stays.

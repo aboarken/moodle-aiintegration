@@ -123,3 +123,20 @@ jobs:
           cd moodle
           php "$(find . -path '*/admin/tool/phpunit/cli/init.php' | head -n 1)"
           vendor/bin/phpunit --testsuite local_aiattendance_testsuite
+
+  package:
+    name: Build the installable ZIP
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bin/build-zip.sh
+      - name: Check the archive layout
+        run: |
+          zip=$(ls dist/*.zip)
+          unzip -l "$zip" | grep -q ' aiintegration/version.php$'
+          ! unzip -l "$zip" | grep -q ' aiintegration/.github/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local_aiintegration
+          path: dist/*.zip
