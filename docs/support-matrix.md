@@ -90,6 +90,9 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_get_assignment_submission` | assessment (off by default) | Same, plus the online text and file submission plugins' data | Tested with online text; file names automated only |
 | `moodle_list_quiz_attempts` | assessment (off by default) | `get_enrolled_users()` with `mod/quiz:attempt`, quiz attempt and grade records | Tested |
 | `moodle_list_quiz_questions` | moreactivities (off by default) | `mod_quiz\quiz_settings::get_structure()` | Tested |
+| `moodle_list_course_competencies` | competencies (off by default) | `core_competency\api::list_course_competencies()`, `list_user_competencies_in_course()` | Tested (automated); on real sites only with no competencies set up |
+| `moodle_list_learning_plans` | competencies (off by default) | `core_competency\api::list_user_plans()`, `list_plan_competencies()` | Tested (automated); on real sites only with no plans set up |
+| `moodle_list_course_log` | reports (off by default) | Log manager `sql_reader::get_events_select()` | Tested |
 
 ### Tools that change Moodle
 
@@ -115,6 +118,7 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_send_message` | S | communication | `core_message\api::can_send_message()`, `message_post_message()` | Tested |
 | `moodle_run_bulk` | S | bulk | Runs one of the tools above for up to 20 items, each with its own permission check | Tested |
 | `moodle_backup_course` | W | backup (off by default) | `backup_controller` in a background task | Tested; the backup file was produced on real sites. Not restored to check its content. |
+| `moodle_copy_course` | W | backup (off by default) | `copy_helper::create_copy()`, Moodle's own course copy | Tested: a manager copied a course on real 4.5 and 5.3 sites; 15 activities arrived, no participants |
 | `moodle_update_grade` | S | assessment (off by default) | `grade_item::update_final_grade()` | Tested |
 | `moodle_grade_assignment_submission` | S | assessment (off by default) | `assign::save_grade()` | Tested, point grades with feedback comments |
 | `moodle_create_quiz`, `_book`, `_choice`, `_glossary` | W | moreactivities (off by default) | `add_moduleinfo()` | Tested |
@@ -139,11 +143,12 @@ Notes on the write tools:
 - Bulk changes are limited to the tools for creating and updating sections and activities, 20 items at a time
   (setting), previewed as a whole, with each item checked and reported separately. Items already done are not rolled
   back when a later item fails.
-- Not available: uploading by URL; restoring a course backup; editing or removing quiz questions, and question types
+- Not available: uploading by URL; restoring a course backup file (copying a course is available); editing or removing quiz questions, and question types
   other than the four listed; random questions and question-bank management outside a quiz; lesson, SCORM, H5P,
   workshop, wiki, database and feedback activities beyond reading, renaming, hiding, moving and deleting; course
   format changes; groupings; enrolment methods other than manual; user account changes; role and permission changes;
-  competencies, learning plans and badges; calendar event changes.
+  changes to competencies and learning plans (reading is available); badges; certificates; calendar event changes;
+  site-wide reports and analytics.
 
 ## Third-party plugins
 
@@ -160,6 +165,7 @@ of two routes. Only combinations that were actually tested are listed as tested.
 |---|---|---|---|
 | Attendance (`mod_attendance`, third-party) | Web service functions | 4.5 and 5.3, real sites | Review and approval in the admin screens; `add_attendance`, `add_session` (with confirmation required by the administrator), `get_sessions`, an error case. Other functions not exercised. |
 | Forum (`mod_forum`, ships with Moodle) | Web service functions | 4.5 and 5.3, automated | `get_forums_by_courses`, `add_discussion`, permission refusal, argument validation. |
+| Attendance (`mod_attendance`, third-party) | Adapter `local_aiattendance`, in this repository under `examples/` | 4.5 and 5.3, automated against the real plugin and on real sites | Listing sessions, reading a register, taking and changing attendance with confirmation; recorded as taken by the caller; gradebook updated; refusals for other groups' sessions, people not on the register, unknown statuses and missing permission. |
 | Course notes example (`local_aiexample`, in this repository) | Adapter | 4.5 and 5.3, automated and real sites | All three tools, as teacher, student and outsider. |
 
 No other third-party plugin has been tested. The plugins named in the project brief (Custom Certificate, BigBlueButton,
@@ -177,4 +183,4 @@ Known gaps in these tools:
 - Course completion criteria details are not returned, only whether the course is complete.
 - Group visibility settings introduced in Moodle 4.2 are applied by Moodle's group API but have no dedicated test here.
 
-Everything else in the project brief is **not implemented yet**: bulk operations, quiz attempts and assignment submissions, competencies, messaging, reports, backup, and the administrator dashboard and audit dashboard.
+What the project brief asked for and is **not implemented**: see the list under "Notes on the write tools" above.
