@@ -37,7 +37,8 @@ The plugin now has 105 built-in tools; 47 are in toolsets that are on by default
   given and taken away, and a role above the teacher's own refused; a teacher not offered the user tools; a manager
   creating and suspending an account, and refused for the site administrator; a backup restored into a new course
   with all 27 activities.
-- CI result: see the end of this report.
+- CI: the commit containing these tools passed on all seven jobs (Moodle 4.5, 5.0, 5.1, 5.2 and 5.3; PostgreSQL and
+  MariaDB; PHP 8.1 to 8.4), including PHPUnit, Behat, the code checker and the package build.
 
 ## Not verified
 
