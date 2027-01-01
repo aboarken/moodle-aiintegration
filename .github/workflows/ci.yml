@@ -95,6 +95,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit --fail-on-warning
 
+      - name: Behat features
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci behat --profile chrome
+
       - name: Tool definitions load outside PHPUnit
         if: ${{ !cancelled() }}
         run: php "$(find moodle -path '*/local/aiintegration/cli/selfcheck.php' | head -n 1)"
