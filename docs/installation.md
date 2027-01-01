@@ -45,7 +45,8 @@ against the user's Moodle permissions.
 - **Confirm every change** extends that to ordinary changes such as creating a page.
 - **Approve sensitive operations in Moodle** makes them wait until the user approves on their *AI Integrations* page.
   Use this if you do not want to rely on the assistant showing the preview to the user honestly.
-- Uploads are limited by **Maximum uploaded file size** and **Allowed file types for uploads**.
+- Uploads are limited by **Maximum uploaded file size** and **Allowed file types for uploads**. H5P and SCORM packages
+  can also be fetched from a link if you allow it; see the [administrator guide](admin-guide.md#h5p-and-scorm-packages).
 
 ## Third-party plugins
 

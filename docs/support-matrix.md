@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated at the end of Phase 7 (release 0.7.0). "Tested" means the automated tests pass on that Moodle version.
+Last updated for release 0.8.0. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -128,6 +128,16 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_add_quiz_question` | W | moreactivities (off by default) | The question type's `save_question()`, `quiz_add_quiz_question()`, quiz grade calculator | Tested: multichoice, truefalse, shortanswer, essay. A student took the resulting quiz in a browser on 4.5 and 5.3 and Moodle marked it. |
 | `moodle_add_book_chapter` | W | moreactivities (off by default) | Direct insert mirroring the Book module's own editing page, then `book_preload_chapters()` and the chapter-created event | Tested |
 | `moodle_add_glossary_entry` | W | moreactivities (off by default) | External function `mod_glossary_add_entry` | Tested |
+| `moodle_create_lesson`, `_feedback`, `_database`, `_wiki`, `_workshop` | W | moreactivities (off by default) | `add_moduleinfo()` | Tested; created on real sites and opened by a student in a browser |
+| `moodle_add_lesson_page` | W | moreactivities (off by default) | `lesson_page::create()`, as the lesson's page form | Tested: content, multichoice, truefalse, shortanswer, essay. On real 4.5 and 5.3 sites a student worked through a lesson in a browser and Moodle graded it 100. Shortanswer and essay pages: automated only. |
+| `moodle_add_feedback_question` | W | moreactivities (off by default) | The item type's `set_data()` and `save_item()`, as the item form | Tested: multichoice, text, longtext, number, label. A student filled in and submitted the survey in a browser on both versions. |
+| `moodle_add_database_field` | W | moreactivities (off by default) | `data_get_field()`, `insert_field()` | Tested: text, textarea, number, date, url, menu, radiobutton, checkbox, multimenu (radiobutton and multimenu by the same code path as menu and checkbox; not separately asserted) |
+| `moodle_add_database_entry` | W | moreactivities (off by default) | External function `mod_data_add_entry` | Tested, including approval, required fields and invalid values; the entry and the entry form were viewed by a student in a browser |
+| `moodle_save_wiki_page` | W | moreactivities (off by default) | External functions `mod_wiki_new_page`, `mod_wiki_edit_page` | Tested: new page, replacing a page (history kept), linked pages, individual wikis. Wikis with groups or non-HTML formats are refused. |
+| `moodle_add_workshop_criteria` | W | moreactivities (off by default) | The accumulative strategy's `save_edit_strategy_form()` | Tested. Once per workshop, in the setup phase, accumulative grading only. |
+| `moodle_switch_workshop_phase` | S | moreactivities (off by default) | `workshop::switch_phase()` | Tested from setup to submission and assessment. A student saw the submission phase in a browser. A complete workshop run (submissions, allocation, assessment, grading, closing) was not carried out. |
+| `moodle_create_scorm` | W | moreactivities (off by default) | `scorm_validate_package()`, then `add_moduleinfo()` | Tested with Moodle's sample packages, uploaded and fetched from a link; a student launched the player in a browser. AICC packages not tested. |
+| `moodle_create_h5p` | W | moreactivities (off by default) | `add_moduleinfo()`, then `core_h5p\api::create_content_from_pluginfile_url()` to deploy and validate | Tested with Moodle's sample packages, uploaded and fetched from a link; the content rendered for a student in a browser. A package with an invalid or unavailable content type leaves no activity behind. |
 
 Notes on the write tools:
 
@@ -139,19 +149,28 @@ Notes on the write tools:
 - Two places have no Moodle function to call, so the plugin does what Moodle's own page does, with a test on each
   supported version: saving a question (through the question type class, as the question form does) and adding a book
   chapter (the Book module inserts the record itself).
-- Quiz, book, choice and glossary can be created, renamed, hidden, moved and deleted. Their settings cannot be edited
-  afterwards through the tools, because the plugin does not reproduce their full settings forms.
+- Quiz, book, choice, glossary, lesson, feedback, database, wiki, workshop, H5P and SCORM activities can be created,
+  filled as listed above, renamed, hidden, moved and deleted. Their settings cannot be edited afterwards through the
+  tools, because the plugin does not reproduce their full settings forms, and the content added to them (pages,
+  questions, fields, criteria, packages) cannot be changed or removed through the tools.
+- H5P and SCORM packages are usually too large to send inside a request (the upload limit is 512 KB by default). An
+  administrator can allow packages to be fetched from an https link instead (off by default, 20 MB limit). The
+  download goes through Moodle's HTTP client, which refuses the hosts and ports blocked in the site's HTTP security
+  settings; redirects are not followed.
+- H5P content types are installed only when the caller holds Moodle's permission for that (managers by default), as
+  in Moodle itself. A teacher can add a package whose content types are already on the site.
 - Assignment grading is refused for anonymous marking, marking workflows, scales and advanced grading (rubrics,
   marking guides), rather than doing something approximately right.
 - Bulk changes are limited to the tools for creating and updating sections and activities, 20 items at a time
   (setting), previewed as a whole, with each item checked and reported separately. Items already done are not rolled
   back when a later item fails.
-- Not available: uploading by URL; restoring a course backup file (copying a course is available); editing or removing quiz questions, and question types
-  other than the four listed; random questions and question-bank management outside a quiz; lesson, SCORM, H5P,
-  workshop, wiki, database and feedback activities beyond reading, renaming, hiding, moving and deleting; course
-  format changes; groupings; enrolment methods other than manual; user account changes; role and permission changes;
-  changes to competencies and learning plans (reading is available); badges; certificates; calendar event changes;
-  site-wide reports and analytics.
+- Not available: uploading ordinary files by link (only H5P and SCORM packages); writing H5P content; restoring a
+  course backup file (copying a course is available); editing or removing quiz questions, and question types other
+  than the four listed; random questions and question-bank management outside a quiz; branching and clusters in
+  lessons; file, picture and location fields and custom templates in databases; workshop allocation, assessment and
+  grade calculation; IMS content packages; course format changes; groupings; enrolment methods other than manual; user
+  account changes; role and permission changes; changes to competencies and learning plans (reading is available);
+  badges; certificates; calendar event changes; site-wide reports and analytics.
 
 ## Third-party plugins
 

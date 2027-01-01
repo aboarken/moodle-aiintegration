@@ -85,6 +85,52 @@ because attendance can count towards grades.
 
 Tool: `moodle_send_message`. Previewed. Moodle decides whether the user may message that person.
 
+## 12. A guided lesson (Run, script; a student then worked through it in a browser; needs "More activity types")
+
+> Make a lesson "Cell division": an introduction page, then a question on the first phase of mitosis, then a true/false
+> question on how many cells result.
+
+Tools: `moodle_create_lesson`, then `moodle_add_lesson_page` once per page, in order. A correct answer moves the
+student on; a wrong one keeps them on the page.
+
+## 13. A course evaluation (Run, script; a student then submitted it in a browser)
+
+> Create a survey "Course evaluation" asking about the pace (too slow, right, too fast), hours per week, and any other
+> comments.
+
+Tools: `moodle_create_feedback`, then `moodle_add_feedback_question` once per question.
+
+## 14. A shared collection (Run, script)
+
+> Set up a database "Species seen" with species, count, habitat (forest or pond), how it was seen, date and a link. Add
+> the robin I saw today.
+
+Tools: `moodle_create_database`, `moodle_add_database_field` once per field, `moodle_add_database_entry`. Students
+can add entries too, subject to the database's approval setting.
+
+## 15. A wiki (Run, script)
+
+> Start a wiki "Field notes" with a start page that links to a page about birds, and write both.
+
+Tools: `moodle_create_wiki`, `moodle_save_wiki_page` once per page. Saving a page that exists replaces its text; the
+wiki keeps the earlier version.
+
+## 16. Peer assessment (Run, script, up to the submission phase)
+
+> Create a workshop "Essay peer review" where students are judged on clarity (counts double) and sources, and open it
+> for submissions.
+
+Tools: `moodle_create_workshop`, `moodle_add_workshop_criteria`, `moodle_switch_workshop_phase` (previewed, because
+it changes what every student can do). Allocating submissions to reviewers and calculating grades are done in Moodle.
+
+## 17. Interactive content and training packages (Run, script; opened by a student in a browser)
+
+> Add this H5P package to week 5: https://example.org/cells-quiz.h5p
+
+Tools: `moodle_create_h5p` or `moodle_create_scorm`, with the package inside the request if it is small or as an
+https link if the administrator allows that. The assistant cannot write H5P or SCORM content; it places existing
+packages. A package Moodle cannot play is refused and nothing is left in the course.
+
 ## What an assistant will be refused
 
 - Anything in a course the user is not in: the answer is the same as for a course that does not exist.

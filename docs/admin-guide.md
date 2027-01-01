@@ -36,7 +36,7 @@ capability again on the exact course or activity.
 | Completion | Yes | Activity and course completion (read) |
 | Bulk changes | Yes | One create or update tool applied to up to 20 items |
 | Grading and assessment | No | Assignment submissions, grading, gradebook changes, quiz results |
-| More activity types | No | Quiz with questions, Book with chapters, Choice, Glossary with entries |
+| More activity types | No | Quiz with questions, Book with chapters, Choice, Glossary with entries, Lesson with pages, Feedback survey with questions, Database with fields and entries, Wiki with pages, Workshop with assessment criteria and phases, H5P and SCORM packages |
 | Course backup and copy | No | Background course backup, course copy, job status |
 | Competencies and learning plans | No | Read only |
 | Course logs | No | The course Logs report, without IP addresses |
@@ -57,6 +57,23 @@ The complete list of tools, with the Moodle function each one uses and how it wa
   *AI Integrations* page in the browser. An assistant cannot do that step. Use it if you do not want to rely on the
   assistant showing the preview to the user honestly; without it, an assistant that has been misled, for example by
   text planted in a forum post, could confirm by itself.
+
+## H5P and SCORM packages
+
+Both are zip archives made with other tools; the plugin adds existing packages to a course, it does not write them.
+
+- A package sent inside a request is limited by **Maximum uploaded file size** (512 KB by default). Most real packages
+  are larger.
+- **Fetch H5P and SCORM packages from a link** (off by default) lets an assistant give an https link instead, which
+  this server downloads, up to **Maximum size of a fetched package** (20 MB by default). The download uses Moodle's
+  own HTTP client, so the hosts and ports blocked under *Site administration > General > Security > HTTP security*
+  are refused; by default that covers this server itself, private networks and cloud metadata addresses. Redirects
+  are not followed. Turning this on means users can make your server fetch files from public addresses they choose.
+- Moodle validates the package before the activity is kept. An invalid SCORM package creates nothing. An H5P package
+  that is invalid, or needs a content type that is not on the site and that the user may not install, is removed again
+  and reported as an error.
+- Installing new H5P content types stays with the people Moodle already trusts with it (the capability
+  `moodle/h5p:updatelibraries`, managers by default).
 
 ## Oversight
 

@@ -1,6 +1,6 @@
 # Security test report
 
-Release 0.7.0. This report says what was tested against the [threat model](security.md), how, and with what result.
+Release 0.8.0. This report says what was tested against the [threat model](security.md), how, and with what result.
 It was written by the same party that wrote the code. It is not an independent audit or a penetration test, and it
 should not be read as one.
 
@@ -18,7 +18,7 @@ should not be read as one.
 
 ## Results
 
-146 automated tests with 4936 assertions pass on both local versions. 7 Behat scenarios pass on both.
+154 automated tests with 5681 assertions pass on both local versions. 7 Behat scenarios pass on both.
 
 | Area | What was attempted | Result |
 |---|---|---|
@@ -27,8 +27,8 @@ should not be read as one.
 | OAuth | Missing or wrong PKCE verifier, reused code, code for another client, unregistered or look-alike return address, replayed refresh token, requests after the user lost access, open redirect | All refused; a replay ends the connection. `oauth_test` (15 tests) |
 | Transport | HTTP instead of HTTPS, foreign browser origin, oversized body, wrong content type, malformed JSON-RPC, mismatched headers, GET and DELETE | All refused with the correct status. `endpoint_test`, `protocol_test` |
 | Read-only tokens | Calling every kind of write tool | Not listed and refused. `protocol_test::test_read_only_token_cannot_reach_write_tools` |
-| Other people's courses | Every tool that takes a course, activity, user, group, discussion, post or grade item, called by a teacher of a different course (54 tools) | Every call refused with an answer that does not reveal whether the target exists; 21 tables unchanged. `security_test::test_no_tool_reaches_into_a_course_the_user_is_not_in` |
-| Students | Every tool that changes something, called by a student of the course with a read-and-write token (all except the four things Moodle lets students do: post and reply in a forum, add a glossary entry, send a message) | Every call refused or not offered; 21 tables unchanged. `security_test::test_a_student_cannot_change_the_course_through_any_tool` |
+| Other people's courses | Every tool that takes a course, activity, user, group, discussion, post or grade item, called by a teacher of a different course (68 tools) | Every call refused with an answer that does not reveal whether the target exists; 27 tables unchanged. `security_test::test_no_tool_reaches_into_a_course_the_user_is_not_in` |
+| Students | Every tool that changes something, called by a student of the course with a read-and-write token (all except what Moodle lets students do: post and reply in a forum, add a glossary or database entry, write a wiki page, send a message) | Every call refused or not offered; 27 tables unchanged. `security_test::test_a_student_cannot_change_the_course_through_any_tool` |
 | Hidden things | Hidden courses, activities, sections, grade items and grades; other groups in separate-groups courses; question-and-answer forums; anonymous marking | Left out or refused, as in the Moodle interface. `tools_test`, `read_tools_test`, `communication_test`, `assessment_test` |
 | Identity | Arguments, headers, cookies and protocol metadata naming another user | Rejected or ignored; the request runs as the token's owner. `security_test::test_the_caller_cannot_name_another_user_as_the_actor` |
 | Injection | SQL fragments, wildcards, null bytes, path traversal, template syntax, script and event-handler markup, right-to-left override, over-long strings, in search, file-name and content arguments | No internal error, no leak, no extra results; stored markup comes back inert. `security_test::test_hostile_strings_in_arguments_are_harmless` |
@@ -54,7 +54,29 @@ should not be read as one.
    database for a day after expiry. Fixed: the preview is emptied when the confirmation is used or rejected, and
    expired confirmations are deleted at the next cleanup run.
 
-Both fixes have tests. No finding allowed a user to read or change anything beyond their Moodle permissions.
+3. **Stored files had no owner (found while adding H5P, release 0.8.0).** Files the plugin stored for a user did not
+   record that user. Moodle treats an ownerless file as belonging to the site, and decides by a package's owner whether
+   an H5P package may install new content types. With the H5P tool added, a teacher could therefore have installed H5P
+   content types, which Moodle reserves for managers. It was caught by the tool's own test before release; before
+   0.8.0 there was no H5P tool, so the missing owner had no such effect on file and folder resources. Fixed: the
+   owner, author and licence are recorded as Moodle's own upload does.
+
+All three fixes have tests. Finding 3 would have let a teacher do something Moodle does not allow them; it never
+shipped. The other two did not allow a user to read or change anything beyond their Moodle permissions.
+
+### Package links (new in 0.8.0)
+
+| What was attempted | Result |
+|---|---|
+| Link while the setting is off | Refused |
+| `http`, `ftp`, `file` links, links with credentials, malformed links | Refused as invalid |
+| Links to this server, `127.0.0.1`, `10.x`, `192.168.x`, the cloud metadata address, and another port | Refused before any request is made (automated, and on real sites) |
+| A link that returns a web page or another non-package, or more than the size limit | Refused; nothing created |
+| A link that answers 404 or 403 | Refused; nothing created (real sites) |
+| Real public links to Moodle's sample SCORM and H5P packages | Downloaded and created (real sites, both versions) |
+
+Not tested: a link that redirects (redirects are switched off in the request, but no test server was available to
+prove it), and a host name that resolves to a public address for the check and a private one for the fetch.
 
 ## Risks that remain
 
