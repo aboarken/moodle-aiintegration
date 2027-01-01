@@ -80,6 +80,16 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_list_calendar_events` | calendar | `core_calendar\local\api::get_events()` | Tested |
 | `moodle_get_activity_completion` | completion | `completion_info` | Tested |
 | `moodle_list_course_completion` | completion | `completion_info::get_progress_all()` | Tested |
+| `moodle_get_courses_report` | courses | `get_fast_modinfo()`, `count_enrolled_users()`, `assign::count_submissions_need_grading()` | Tested |
+| `moodle_list_forum_discussions` | communication | `forum_get_discussions()` | Tested |
+| `moodle_get_forum_discussion` | communication | `forum_get_all_discussion_posts()`, `forum_user_can_see_post()` | Tested, including a question-and-answer forum |
+| `moodle_list_course_files` | content | File API `get_area_files()` on File and Folder resources | Tested |
+| `moodle_get_file_text` | content | File API; text formats up to 100 KB only | Tested |
+| `moodle_get_job_status` | backup | The plugin's own job table | Tested |
+| `moodle_list_assignment_submissions` | assessment (off by default) | `assign::list_participants()`, `get_user_submission()`, `get_user_grade()` | Tested |
+| `moodle_get_assignment_submission` | assessment (off by default) | Same, plus the online text and file submission plugins' data | Tested with online text; file names automated only |
+| `moodle_list_quiz_attempts` | assessment (off by default) | `get_enrolled_users()` with `mod/quiz:attempt`, quiz attempt and grade records | Tested |
+| `moodle_list_quiz_questions` | moreactivities (off by default) | `mod_quiz\quiz_settings::get_structure()` | Tested |
 
 ### Tools that change Moodle
 
@@ -101,6 +111,16 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_delete_group` | S | users | `groups_delete_group()` | Tested (automated only) |
 | `moodle_set_group_members` | W | users | `groups_add_member()`, `groups_remove_member()` | Tested |
 | `moodle_post_forum_discussion` | S | communication | `forum_user_can_post_discussion()`, `forum_add_discussion()` | Tested, including a course announcement |
+| `moodle_reply_forum_post` | S | communication | `forum_user_can_post()`, `forum_add_new_post()` | Tested (automated only) |
+| `moodle_send_message` | S | communication | `core_message\api::can_send_message()`, `message_post_message()` | Tested |
+| `moodle_run_bulk` | S | bulk | Runs one of the tools above for up to 20 items, each with its own permission check | Tested |
+| `moodle_backup_course` | W | backup (off by default) | `backup_controller` in a background task | Tested; the backup file was produced on real sites. Not restored to check its content. |
+| `moodle_update_grade` | S | assessment (off by default) | `grade_item::update_final_grade()` | Tested |
+| `moodle_grade_assignment_submission` | S | assessment (off by default) | `assign::save_grade()` | Tested, point grades with feedback comments |
+| `moodle_create_quiz`, `_book`, `_choice`, `_glossary` | W | moreactivities (off by default) | `add_moduleinfo()` | Tested |
+| `moodle_add_quiz_question` | W | moreactivities (off by default) | The question type's `save_question()`, `quiz_add_quiz_question()`, quiz grade calculator | Tested: multichoice, truefalse, shortanswer, essay. A student took the resulting quiz in a browser on 4.5 and 5.3 and Moodle marked it. |
+| `moodle_add_book_chapter` | W | moreactivities (off by default) | Direct insert mirroring the Book module's own editing page, then `book_preload_chapters()` and the chapter-created event | Tested |
+| `moodle_add_glossary_entry` | W | moreactivities (off by default) | External function `mod_glossary_add_entry` | Tested |
 
 Notes on the write tools:
 
@@ -109,8 +129,21 @@ Notes on the write tools:
   has a test proving untouched settings survive.
 - Rich text from an assistant (Markdown, HTML or plain) is converted to HTML and purified before it is stored.
 - Files arrive base64 encoded. Limits: size, allowed extensions, content sniffing, antivirus scan, unique plain names.
-- Not available: uploading by URL, activity types other than the seven listed, course format changes, groupings,
-  enrolment methods other than manual, replies to forum posts, grade changes, user account changes.
+- Two places have no Moodle function to call, so the plugin does what Moodle's own page does, with a test on each
+  supported version: saving a question (through the question type class, as the question form does) and adding a book
+  chapter (the Book module inserts the record itself).
+- Quiz, book, choice and glossary can be created, renamed, hidden, moved and deleted. Their settings cannot be edited
+  afterwards through the tools, because the plugin does not reproduce their full settings forms.
+- Assignment grading is refused for anonymous marking, marking workflows, scales and advanced grading (rubrics,
+  marking guides), rather than doing something approximately right.
+- Bulk changes are limited to the tools for creating and updating sections and activities, 20 items at a time
+  (setting), previewed as a whole, with each item checked and reported separately. Items already done are not rolled
+  back when a later item fails.
+- Not available: uploading by URL; restoring a course backup; editing or removing quiz questions, and question types
+  other than the four listed; random questions and question-bank management outside a quiz; lesson, SCORM, H5P,
+  workshop, wiki, database and feedback activities beyond reading, renaming, hiding, moving and deleting; course
+  format changes; groupings; enrolment methods other than manual; user account changes; role and permission changes;
+  competencies, learning plans and badges; calendar event changes.
 
 ## Third-party plugins
 
