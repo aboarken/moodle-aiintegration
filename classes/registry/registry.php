@@ -87,9 +87,10 @@ class registry {
     /**
      * Every tool the plugin knows, keyed by name, in a deterministic order.
      *
+     * @param bool $withplugins Whether to include the tools of approved plugins, which needs the database.
      * @return tool[]
      */
-    public static function all(): array {
+    public static function all(bool $withplugins = true): array {
         $tools = [];
         foreach (self::CORE_TOOLS as $class) {
             $tool = new $class();
@@ -99,7 +100,7 @@ class registry {
             $tools[$tool->name()] = $tool;
         }
         // Tools of plugins an administrator approved. A built-in tool always wins a name clash.
-        foreach (\local_aiintegration\provider\manager::active_tools() as $name => $entry) {
+        foreach ($withplugins ? \local_aiintegration\provider\manager::active_tools() : [] as $name => $entry) {
             if (!isset($tools[$name])) {
                 $tools[$name] = $entry['tool'];
             }

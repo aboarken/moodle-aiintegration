@@ -30,7 +30,9 @@ define('CLI_SCRIPT', true);
 require(__DIR__ . '/../../../config.php');
 
 $failures = 0;
-$tools = \local_aiintegration\registry\registry::all();
+// Where the plugin is present but the site is not installed, as on a CI runner, only the built-in tools are checked.
+$installed = $DB->get_manager()->table_exists('local_aiintegration_provider');
+$tools = \local_aiintegration\registry\registry::all($installed);
 foreach ($tools as $name => $tool) {
     try {
         $definition = $tool->definition();

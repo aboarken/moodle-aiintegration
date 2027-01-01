@@ -51,6 +51,9 @@ final class write_activity_test extends mcp_testcase {
     /** @var string Read and write token of the editing teacher. */
     private string $teacher;
 
+    /** @var \stdClass The editing teacher. */
+    private \stdClass $teacheruser;
+
     /** @var string Read and write token of a user who is only a student in the course. */
     private string $learner;
 
@@ -60,6 +63,7 @@ final class write_activity_test extends mcp_testcase {
     protected function setUp(): void {
         parent::setUp();
         [$teacher, $this->course] = $this->create_teacher(['fullname' => 'Biology 101', 'numsections' => 3]);
+        $this->teacheruser = $teacher;
         $this->id = (int) $this->course->id;
         [, $this->teacher] = $this->create_token($teacher, manager::SCOPE_WRITE);
         [, $this->readonly] = $this->create_token($teacher, manager::SCOPE_READ);
@@ -476,7 +480,7 @@ final class write_activity_test extends mcp_testcase {
         $teacher2 = $generator->create_and_enrol($this->course, 'editingteacher');
         [, $token2] = $this->create_token($teacher2, manager::SCOPE_WRITE);
         $this->refused('confirmation_invalid', $token2, 'moodle_delete_activity', ['cmid' => $cmid, 'confirmation_id' => $id]);
-        $owner = $DB->get_record('user', ['id' => $DB->get_field('local_aiintegration_confirm', 'userid', [])]);
+        $owner = $this->teacheruser;
         [, $sameuser] = $this->create_token($owner, manager::SCOPE_WRITE);
         $this->refused('confirmation_invalid', $sameuser, 'moodle_delete_activity', ['cmid' => $cmid, 'confirmation_id' => $id]);
         $this->assertTrue($exists($cmid) && $exists((int) $other->cmid));
@@ -550,12 +554,7 @@ final class write_activity_test extends mcp_testcase {
         $generator = $this->getDataGenerator();
         $page = $generator->create_module('page', ['course' => $this->id, 'name' => 'Old notes']);
         $arguments = ['cmid' => (int) $page->cmid];
-        $owner = $DB->get_record('user', ['id' => $DB->get_field(
-            'local_aiintegration_token',
-            'userid',
-            ['scope' => 'write'],
-            IGNORE_MULTIPLE
-        )]);
+        $owner = $this->teacheruser;
 
         $confirmation = $this->preview($this->teacher, 'moodle_delete_activity', $arguments);
         $this->assertTrue($confirmation['approve_in_moodle']);
