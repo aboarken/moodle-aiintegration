@@ -1,6 +1,6 @@
 # Security and threat model
 
-Status: outline, covering what exists at the end of Phase 2. It grows with each phase and becomes the security test
+Status: outline, covering what exists at the end of Phase 2b. It grows with each phase and becomes the security test
 report in Phase 7. Every mitigation listed as implemented has an automated test, named in the last column.
 
 ## Principles
@@ -21,6 +21,13 @@ report in Phase 7. Every mitigation listed as implemented has an automated test,
 | Token guessing | Failed authentications are throttled per IP address. All failures return the same response. | Implemented | `endpoint_test::test_repeated_authentication_failures_are_throttled` |
 | Administrator token used as a master key | Site administrators cannot have tokens unless a separate setting is turned on. | Implemented | `token_manager_test::test_who_may_have_a_token` |
 | Token created while impersonating a user | Token creation is refused during "log in as". | Implemented | `token_manager_test::test_no_token_while_logged_in_as` |
+| Authorization code intercepted | PKCE (S256) is mandatory; codes are single-use, last five minutes, are stored hashed and are bound to the client and the exact return address. A failed exchange burns the code. | Implemented | `oauth_test::test_code_exchange_is_strict` |
+| Authorization code or refresh token replayed | A code used twice withdraws the token issued for it. Refresh tokens rotate on every use; a replaced one coming back ends the connection. | Implemented | `oauth_test::test_replayed_code_withdraws_the_token`, `test_refresh_rotates_and_detects_reuse` |
+| Malicious application tricking a user into approving | The consent page names the application as unverified, shows where the browser will be sent, preselects read-only, and requires the Moodle session key. Return addresses must be registered in advance and match exactly. | Implemented | `oauth_test::test_authorization_request_validation`, `test_redirect_uri_matching` |
+| Open redirect through the authorization endpoint | Errors are only redirected to a registered return address; an unknown client or address gets an error page instead. | Implemented | `oauth_test::test_authorization_request_validation` |
+| Server-side request forgery through client metadata documents | Documents are fetched only after the user has signed in, only over https, without following redirects, through Moodle's HTTP client, which refuses hosts and ports blocked by the site's security settings. | Implemented; the blocking itself is Moodle's and is not re-tested here | `oauth_test::test_client_metadata_documents` |
+| Abuse of open client registration | Registration is rate limited per address, grants nothing by itself, and unused clients are deleted after a month. It can be switched off. | Implemented | `oauth_test::test_dynamic_registration`, `test_cleanup` |
+| Connection outliving the user's access | Every renewal re-checks that the user may still use the integration; every request re-checks it too. | Implemented | `oauth_test::test_refresh_respects_lifetimes_and_account_state` |
 | Read-only token used to change data | Write tools are hidden from read-only tokens and refused again at execution. | Implemented (no write tools exist yet; tested with a test tool) | `protocol_test::test_read_only_token_cannot_reach_write_tools` |
 | Access to courses or activities hidden from the user | Access is decided by Moodle's own login and visibility checks. Hidden or restricted items are omitted. | Implemented | `tools_test::test_get_course_contents_hides_what_the_user_cannot_see` |
 | Reading other people's grades or completion | Own data needs the ordinary student permission; another user's needs the teacher permission in that course, and the target must be a participant the caller's groups allow. | Implemented | `read_tools_test::test_get_user_grades`, `test_completion` |

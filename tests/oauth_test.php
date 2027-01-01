@@ -197,6 +197,7 @@ final class oauth_test extends mcp_testcase {
             'resource_metadata="' . config::oauth_url('resource') . '"',
             $response->headers['WWW-Authenticate']
         );
+        $this->assertStringContainsString('scope="moodle:read moodle:write"', $response->headers['WWW-Authenticate']);
         set_config('oauthenabled', 0, 'local_aiintegration');
         $this->assertStringNotContainsString('resource_metadata', $this->post(null, self::PING)->headers['WWW-Authenticate']);
     }

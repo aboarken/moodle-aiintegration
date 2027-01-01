@@ -35,6 +35,36 @@ To give another role access, allow `local/aiintegration:use` for it in *Define r
 | Requests per minute, per token / per user | 60 / 120 | |
 | Audit retention | 180 days | |
 
+## Sign-in for AI assistants (OAuth)
+
+Hosted assistants usually cannot send a pasted token; they expect the user to sign in and approve. To allow that, tick
+**Enable sign-in for AI assistants (OAuth)** in the plugin settings. Users then add the MCP endpoint URL in their
+assistant, are sent to Moodle to sign in the usual way (including single sign-on), and approve the application on a
+consent page. They can end a connection at any time on their *AI Integrations* page.
+
+- Applications identify themselves by a client metadata document or by dynamic registration; both can be switched off.
+  Registering grants nothing: a user must still sign in and approve.
+- Access tokens last 60 minutes and are renewed by the application; a connection lasts 30 days. Both are settings.
+- Only public clients with PKCE are supported. Client secrets are not issued.
+
+Applications find the authorization server from the MCP endpoint's `401` response. Some older applications instead look
+for discovery documents at the root of the site, which a plugin cannot serve by itself. If an application fails to
+discover the server, add one rule to the web server:
+
+```apache
+# Apache
+RewriteRule ^\.well-known/oauth-(authorization-server|protected-resource)(/.*)?$ /local/aiintegration/oauth.php/.well-known/oauth-$1 [L]
+```
+
+```nginx
+# nginx
+location ~ ^/\.well-known/oauth-(authorization-server|protected-resource) {
+    rewrite ^ /local/aiintegration/oauth.php/.well-known/oauth-$1 last;
+}
+```
+
+These rules have not been tested on a real Apache or nginx server.
+
 ## Web server note
 
 The endpoint reads the `Authorization` header. Apache with PHP-FPM or CGI may strip it; if every request is answered

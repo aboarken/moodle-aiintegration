@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated at the end of Phase 2. "Tested" means the automated tests pass on that Moodle version.
+Last updated at the end of Phase 2b. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -27,6 +27,19 @@ Aurora are not tested.
 
 Implemented methods: `initialize`, `server/discover`, `ping`, `tools/list`, `tools/call`. Responses are single JSON
 objects; the server opens no SSE streams. Not implemented: resources, prompts, subscriptions, elicitation, tasks.
+
+## Authorization
+
+| Method | Status |
+|---|---|
+| Personal access token in the `Authorization` header | Implemented and tested. |
+| OAuth 2.1 authorization code with PKCE, public clients | Implemented. Tested by automated tests and end to end with the official SDK and a real browser on 4.5 and 5.3. |
+| Client ID metadata documents | Implemented. Tested with simulated HTTP responses only, not against a real hosted document. |
+| Dynamic client registration | Implemented and tested end to end. |
+| Refresh tokens with rotation, token revocation endpoint | Implemented and tested; renewal also tested end to end. |
+| Discovery through the `401` response and below the issuer URL | Implemented and tested end to end. |
+| Discovery documents at the site root (`/.well-known/...`) | Needs a web server rule, documented but not tested on Apache or nginx. |
+| Confidential clients (client secrets), step-up authorization, OpenID Connect ID tokens | Not supported. |
 
 ## Sign-in methods
 
@@ -73,4 +86,4 @@ Known gaps in these tools:
 
 Everything else in the project brief is **not implemented yet**: all write tools, confirmation of sensitive operations,
 bulk operations, file handling, quiz attempts and assignment submissions, competencies, messaging, reports, backup,
-third-party plugin discovery, the adapter SDK, the administrator dashboard and audit dashboard, and OAuth.
+third-party plugin discovery, the adapter SDK, and the administrator dashboard and audit dashboard.
