@@ -17,6 +17,7 @@
 namespace local_aiintegration\registry;
 
 use local_aiintegration\auth\identity;
+use local_aiintegration\config;
 
 /**
  * Knows which tools exist and which of them a given credential may see.
@@ -30,8 +31,26 @@ class registry {
     private const CORE_TOOLS = [
         \local_aiintegration\tools\core\get_current_user::class,
         \local_aiintegration\tools\core\list_my_courses::class,
+        \local_aiintegration\tools\core\search_courses::class,
+        \local_aiintegration\tools\core\get_course::class,
         \local_aiintegration\tools\core\get_course_contents::class,
+        \local_aiintegration\tools\core\list_categories::class,
+        \local_aiintegration\tools\core\get_activity::class,
+        \local_aiintegration\tools\core\list_course_participants::class,
+        \local_aiintegration\tools\core\list_course_groups::class,
+        \local_aiintegration\tools\core\list_grade_items::class,
+        \local_aiintegration\tools\core\get_user_grades::class,
+        \local_aiintegration\tools\core\list_item_grades::class,
+        \local_aiintegration\tools\core\list_calendar_events::class,
+        \local_aiintegration\tools\core\get_activity_completion::class,
+        \local_aiintegration\tools\core\list_course_completion::class,
     ];
+
+    /** @var string The toolset that is always available. */
+    public const TOOLSET_CORE = 'core';
+
+    /** @var string[] Toolsets an administrator can switch on and off, and a user can limit a token to. */
+    public const OPTIONAL_TOOLSETS = ['courses', 'users', 'grades', 'calendar', 'completion'];
 
     /** @var tool[]|null Extra tools registered for tests. */
     private static ?array $testtools = null;
@@ -67,7 +86,7 @@ class registry {
             if ($tool->operation_class() !== tool::OP_READ && !$identity->can_write()) {
                 continue;
             }
-            if (!$identity->allows_toolset($tool->toolset())) {
+            if (!self::is_toolset_enabled($tool->toolset()) || !$identity->allows_toolset($tool->toolset())) {
                 continue;
             }
             if (!$tool->is_listed_for($identity)) {
@@ -76,6 +95,29 @@ class registry {
             $tools[$name] = $tool;
         }
         return $tools;
+    }
+
+    /**
+     * Whether the administrator has a toolset switched on.
+     *
+     * @param string $toolset Toolset name.
+     * @return bool
+     */
+    public static function is_toolset_enabled(string $toolset): bool {
+        if ($toolset === self::TOOLSET_CORE || (PHPUNIT_TEST && $toolset === 'test')) {
+            return true;
+        }
+        return in_array($toolset, self::enabled_toolsets(), true);
+    }
+
+    /**
+     * The optional toolsets the administrator has switched on.
+     *
+     * @return string[]
+     */
+    public static function enabled_toolsets(): array {
+        $enabled = explode(',', (string) config::get('enabledtoolsets'));
+        return array_values(array_intersect(self::OPTIONAL_TOOLSETS, $enabled));
     }
 
     /**

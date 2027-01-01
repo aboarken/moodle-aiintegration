@@ -42,6 +42,7 @@ class config {
         'ratelimitauthfail' => 20,
         'maxpayload' => 1048576,
         'maxpagesize' => 50,
+        'enabledtoolsets' => 'courses,users,grades,calendar,completion',
         'tokenretention' => 30,
         'auditenabled' => 1,
         'auditretention' => 180,

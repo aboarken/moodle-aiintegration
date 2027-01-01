@@ -64,6 +64,17 @@ if ($hassiteconfig) {
         $checkbox('enabled');
         $text('maxpayload');
         $text('maxpagesize');
+        $toolsets = [];
+        foreach (\local_aiintegration\registry\registry::OPTIONAL_TOOLSETS as $toolset) {
+            $toolsets[$toolset] = new lang_string("toolset_$toolset", $plugin);
+        }
+        $settings->add(new admin_setting_configmulticheckbox(
+            "$plugin/enabledtoolsets",
+            new lang_string('setting:enabledtoolsets', $plugin),
+            new lang_string('setting:enabledtoolsets_desc', $plugin),
+            array_fill_keys(array_keys($toolsets), 1),
+            $toolsets
+        ));
 
         // Tokens.
         $settings->add(new admin_setting_heading("$plugin/tokens", new lang_string('settings:tokens', $plugin), ''));

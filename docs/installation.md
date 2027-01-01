@@ -17,6 +17,9 @@ A user can generate a token and connect an assistant when all of these hold:
 - The user is not a site administrator, unless **Allow site administrators** is on. Site administrators bypass every
   Moodle permission check, so their tokens are the most dangerous ones; the setting is off by default.
 
+How the user signs in does not matter: accounts using OAuth 2, OpenID Connect, SAML or another single sign-on method can
+generate tokens like anyone else, because a token never involves a Moodle password.
+
 To give another role access, allow `local/aiintegration:use` for it in *Define roles*.
 
 ## Settings worth reviewing
@@ -26,6 +29,7 @@ To give another role access, allow `local/aiintegration:use` for it in *Define r
 | Require HTTPS | On | Turn off only on a development site. |
 | Allowed token validity / default | 1 to 72 hours / 8 hours | |
 | Maximum active tokens per user | 5 | |
+| Enabled toolsets | all | Switch off groups of tools you do not want AI assistants to use. |
 | Allowed IP addresses | empty | Restricts where AI clients may connect from. |
 | Allowed browser origins | empty | Only needed for browser-based MCP clients hosted on another origin. |
 | Requests per minute, per token / per user | 60 / 120 | |

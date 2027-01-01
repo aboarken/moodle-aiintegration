@@ -116,19 +116,7 @@ class list_my_courses extends tool {
         $total = count($all);
         $courses = [];
         foreach (array_slice($all, $offset, $limit) as $course) {
-            $context = \context_course::instance($course->id);
-            $category = \core_course_category::get($course->category, IGNORE_MISSING);
-            $courses[] = [
-                'id' => (int) $course->id,
-                'full_name' => helper::plain_string($course->fullname, $context),
-                'short_name' => helper::plain_string($course->shortname, $context),
-                'category_id' => (int) $course->category,
-                'category_name' => $category ? helper::plain_string($category->name, $category->get_context()) : null,
-                'visible' => (bool) $course->visible,
-                'start_date' => helper::iso_date($course->startdate),
-                'end_date' => helper::iso_date($course->enddate),
-                'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
-            ];
+            $courses[] = helper::course_entry($course);
         }
         $data = [
             'courses' => $courses,

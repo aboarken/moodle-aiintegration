@@ -67,6 +67,9 @@ class identity {
      * @return bool
      */
     public function allows_toolset(string $toolset): bool {
+        if ($toolset === \local_aiintegration\registry\registry::TOOLSET_CORE) {
+            return true;
+        }
         $allowed = array_filter(explode(',', (string) $this->token->toolsets));
         return !$allowed || in_array($toolset, $allowed, true);
     }

@@ -197,7 +197,8 @@ final class protocol_test extends mcp_testcase {
         $response = $this->legacy($this->token, 'tools/list');
         $tools = json_decode($response->body(), true)['result']['tools'];
         $names = array_column($tools, 'name');
-        $this->assertSame(['moodle_get_course_contents', 'moodle_get_current_user', 'moodle_list_my_courses'], $names);
+        $this->assertCount(15, $names);
+        $this->assertContains('moodle_get_current_user', $names);
         foreach ($tools as $tool) {
             $this->assertMatchesRegularExpression('/^[a-z][a-z0-9_]{2,63}$/', $tool['name']);
             $this->assertNotEmpty($tool['title']);
@@ -222,10 +223,10 @@ final class protocol_test extends mcp_testcase {
         $first = $this->legacy($this->token, 'tools/list')->json['result'];
         $this->assertCount(50, $first['tools']);
         $second = $this->legacy($this->token, 'tools/list', ['cursor' => $first['nextCursor']])->json['result'];
-        $this->assertCount(13, $second['tools']);
+        $this->assertCount(25, $second['tools']);
         $this->assertArrayNotHasKey('nextCursor', $second);
         $names = array_merge(array_column($first['tools'], 'name'), array_column($second['tools'], 'name'));
-        $this->assertCount(63, array_unique($names));
+        $this->assertCount(75, array_unique($names));
         $sorted = $names;
         sort($sorted);
         $this->assertSame($sorted, $names, 'The order must be deterministic.');

@@ -29,7 +29,7 @@
         "newtoken": "mai_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
         "hastokens": true,
         "tokens": [{
-            "id": 1, "name": "Laptop", "hint": "mai_AbCd...dEfG", "scope": "Read-only", "created": "31/12/26, 10:00",
+            "id": 1, "name": "Laptop", "hint": "mai_AbCd...dEfG", "scope": "Read-only", "toolsets": "Courses, Grades", "created": "31/12/26, 10:00",
             "expires": "31/12/26, 18:00", "remaining": "7 hours 59 mins", "lastused": "Never", "lastclient": "",
             "status": "Active", "active": true, "revokeurl": "#"
         }],
@@ -88,7 +88,7 @@
                         <tr>
                             <th scope="row">{{{name}}}</th>
                             <td><code>{{hint}}</code></td>
-                            <td>{{scope}}</td>
+                            <td>{{scope}}{{#toolsets}}<br><small class="text-muted">{{toolsets}}</small>{{/toolsets}}</td>
                             <td>{{created}}</td>
                             <td>{{expires}}{{#remaining}}<br><small class="text-muted">{{#str}}timeremaining, local_aiintegration, {{remaining}}{{/str}}</small>{{/remaining}}</td>
                             <td>{{lastused}}{{#lastclient}}<br><small class="text-muted">{{{lastclient}}}</small>{{/lastclient}}</td>

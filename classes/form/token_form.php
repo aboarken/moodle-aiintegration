@@ -70,6 +70,17 @@ class token_form extends \moodleform {
         $mform->setDefault('scope', manager::SCOPE_READ);
         $mform->addHelpButton('scope', 'scope', 'local_aiintegration');
 
+        $toolsets = [];
+        foreach (\local_aiintegration\registry\registry::enabled_toolsets() as $toolset) {
+            $toolsets[$toolset] = get_string('toolset_' . $toolset, 'local_aiintegration');
+        }
+        if ($toolsets) {
+            $select = $mform->addElement('select', 'toolsets', get_string('toolsets', 'local_aiintegration'), $toolsets);
+            $select->setMultiple(true);
+            $mform->addHelpButton('toolsets', 'toolsets', 'local_aiintegration');
+            $mform->setAdvanced('toolsets');
+        }
+
         $mform->addElement('text', 'iprestriction', get_string('iprestriction', 'local_aiintegration'), ['size' => 40]);
         $mform->setType('iprestriction', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('iprestriction', 'iprestriction', 'local_aiintegration');

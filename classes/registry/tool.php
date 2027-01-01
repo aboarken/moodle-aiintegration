@@ -111,6 +111,18 @@ abstract class tool {
     }
 
     /**
+     * Capabilities the user must hold somewhere (site level or in any course) for the tool to be listed.
+     *
+     * This keeps tools a user could never use out of their tool list. The real check against the specific
+     * target happens in execute().
+     *
+     * @return string[]
+     */
+    public function required_capabilities(): array {
+        return [];
+    }
+
+    /**
      * Whether the tool exists on this Moodle version and for this user at all. This only filters the
      * tool list; it is never the basis for allowing a call.
      *
@@ -118,6 +130,11 @@ abstract class tool {
      * @return bool
      */
     public function is_listed_for(identity $identity): bool {
+        foreach ($this->required_capabilities() as $capability) {
+            if (!\local_aiintegration\permission\engine::has_capability_anywhere($capability, $identity->user)) {
+                return false;
+            }
+        }
         return true;
     }
 

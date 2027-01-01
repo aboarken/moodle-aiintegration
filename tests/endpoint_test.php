@@ -176,6 +176,33 @@ final class endpoint_test extends mcp_testcase {
         }
     }
 
+    public function test_single_sign_on_accounts_can_use_tokens(): void {
+        global $CFG, $DB;
+
+        // Accounts that sign in through an identity provider have no Moodle password. OAuth 2 covers OpenID Connect,
+        // and Shibboleth is SAML-based; both ship with Moodle.
+        foreach (['oauth2', 'shibboleth'] as $auth) {
+            set_config('auth', 'oauth2,shibboleth');
+            $generator = $this->getDataGenerator();
+            $user = $generator->create_user(['auth' => $auth, 'password' => AUTH_PASSWORD_NOT_CACHED]);
+            $course = $generator->create_course();
+            $generator->enrol_user($user->id, $course->id, 'editingteacher');
+            $this->assertSame($auth, $DB->get_field('user', 'auth', ['id' => $user->id]));
+
+            [, $token] = $this->create_token($user);
+            $response = $this->post($token, ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
+                'params' => ['name' => 'moodle_get_current_user']]);
+            $this->assertSame(200, $response->status, $auth);
+            $this->assertSame((int) $user->id, $response->json['result']['structuredContent']['user']['id']);
+
+            // When the administrator disables that sign-in method, its users' tokens stop working at once.
+            set_config('auth', implode(',', array_diff(['oauth2', 'shibboleth'], [$auth])));
+            $this->assertSame(401, $this->post($token, self::PING)->status, $auth);
+            $rows = $this->audit(['eventtype' => 'auth_failure']);
+            $this->assertSame('user_authdisabled', end($rows)->errorcode);
+        }
+    }
+
     public function test_site_policy_must_be_accepted(): void {
         global $DB;
 

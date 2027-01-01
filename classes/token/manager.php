@@ -18,6 +18,7 @@ namespace local_aiintegration\token;
 
 use local_aiintegration\config;
 use local_aiintegration\permission\engine;
+use local_aiintegration\registry\registry;
 use local_aiintegration\audit\logger;
 
 /**
@@ -64,6 +65,7 @@ class manager {
      * @param int $validityhours How long the token is valid.
      * @param string $scope One of the SCOPE_ constants.
      * @param string|null $iprestriction Optional list of addresses or subnets the token may be used from.
+     * @param string[] $toolsets Toolsets to limit the token to. Empty means every toolset the site offers.
      * @return array [\stdClass record, string plaintext]. This is the only time the plaintext is available.
      * @throws \moodle_exception When the user may not have a token or the request breaks the token policy.
      */
@@ -72,7 +74,8 @@ class manager {
         string $name,
         int $validityhours,
         string $scope,
-        ?string $iprestriction = null
+        ?string $iprestriction = null,
+        array $toolsets = []
     ): array {
         global $DB;
 
@@ -94,6 +97,10 @@ class manager {
             throw new \moodle_exception('error:namerequired', 'local_aiintegration');
         }
         $iprestriction = self::normalise_ip_list($iprestriction);
+        if (array_diff($toolsets, registry::OPTIONAL_TOOLSETS)) {
+            throw new \moodle_exception('error:invalidtoolset', 'local_aiintegration');
+        }
+        $toolsets = array_values(array_intersect(registry::OPTIONAL_TOOLSETS, $toolsets));
 
         $now = time();
         $max = config::get_int('maxtokens');
@@ -116,7 +123,7 @@ class manager {
             'tokenhash' => self::hash($plaintext),
             'tokenhint' => substr($plaintext, 0, 8) . '...' . substr($plaintext, -4),
             'scope' => $scope,
-            'toolsets' => null,
+            'toolsets' => $toolsets ? implode(',', $toolsets) : null,
             'iprestriction' => $iprestriction,
             'timecreated' => $now,
             'timeexpires' => $now + $validityhours * HOURSECS,

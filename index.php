@@ -26,6 +26,7 @@ use local_aiintegration\audit\logger;
 use local_aiintegration\config;
 use local_aiintegration\form\token_form;
 use local_aiintegration\permission\engine;
+use local_aiintegration\registry\registry;
 use local_aiintegration\token\manager;
 
 require(__DIR__ . '/../../config.php');
@@ -80,7 +81,8 @@ if ($reason === null && !$loggedinas) {
                 $data->name,
                 token_form::hours((array) $data),
                 $data->scope,
-                $data->iprestriction ?? null
+                $data->iprestriction ?? null,
+                array_values((array) ($data->toolsets ?? []))
             );
         } catch (moodle_exception $e) {
             redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
@@ -103,6 +105,10 @@ foreach (manager::get_user_tokens($USER->id) as $token) {
         'name' => format_string($token->name),
         'hint' => $token->tokenhint,
         'scope' => get_string('scope_' . $token->scope . '_short', 'local_aiintegration'),
+        'toolsets' => implode(', ', array_map(
+            fn($toolset) => get_string('toolset_' . $toolset, 'local_aiintegration'),
+            array_intersect(registry::OPTIONAL_TOOLSETS, explode(',', (string) $token->toolsets))
+        )),
         'created' => userdate($token->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
         'expires' => userdate($token->timeexpires, get_string('strftimedatetimeshort', 'langconfig')),
         'remaining' => $status === 'active' ? format_time($token->timeexpires - $now) : '',

@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated at the end of Phase 1. "Tested" means the automated tests pass on that Moodle version.
+Last updated at the end of Phase 2. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -28,14 +28,49 @@ Aurora are not tested.
 Implemented methods: `initialize`, `server/discover`, `ping`, `tools/list`, `tools/call`. Responses are single JSON
 objects; the server opens no SSE streams. Not implemented: resources, prompts, subscriptions, elicitation, tasks.
 
+## Sign-in methods
+
+Tokens do not depend on a Moodle password. A user can generate and use one whatever way they sign in to Moodle.
+
+| Account type | Status |
+|---|---|
+| Manual accounts | Tested, automated and on real sites. |
+| OAuth 2 / OpenID Connect (`auth_oauth2`) | Tested by the automated suite with accounts of this type. Not tested with a real identity provider. |
+| Shibboleth, which is SAML-based (`auth_shibboleth`) | Tested by the automated suite with accounts of this type. Not tested with a real identity provider. |
+| SAML2 plugin (`auth_saml2`, third-party) and other SSO plugins | Expected to work the same way, because only the account's sign-in method being enabled is checked. Not tested: the plugin is not part of Moodle. |
+
+When an administrator disables a sign-in method, tokens of its users stop working on the next request.
+
 ## Tools
 
-| Tool | Class | Moodle API used | 4.5 | 5.3 |
-|---|---|---|---|---|
-| `moodle_get_current_user` | read | Session user, `fullname()` | Tested | Tested |
-| `moodle_list_my_courses` | read | `enrol_get_my_courses()`, `core_course_category::get()` | Tested | Tested |
-| `moodle_get_course_contents` | read | `external_api::validate_context()`, `get_fast_modinfo()` | Tested | Tested |
+All tools are read-only. "Tested" means automated tests pass on Moodle 4.5 and 5.3 locally and on 4.5 to 5.3 in CI, and
+the tool was called through the official MCP SDK client on real 4.5 and 5.3 sites.
 
-Everything else in the project brief is **not implemented yet**: all write tools, the remaining read tools, the
-permission engine beyond course access, toolset selection, confirmation of sensitive operations, bulk operations, file
-handling, third-party plugin discovery, the adapter SDK, the administrator dashboard and audit dashboard, and OAuth.
+| Tool | Toolset | Moodle API used | Status |
+|---|---|---|---|
+| `moodle_get_current_user` | core | Session user | Tested |
+| `moodle_list_my_courses` | courses | `enrol_get_my_courses()` | Tested |
+| `moodle_search_courses` | courses | `core_course_category::search_courses()` | Tested |
+| `moodle_get_course` | courses | Course record after Moodle's course access check | Tested |
+| `moodle_get_course_contents` | courses | `get_fast_modinfo()` | Tested |
+| `moodle_list_categories` | courses | `core_course_category::make_categories_list()` | Tested |
+| `moodle_get_activity` | courses | `get_fast_modinfo()`, `core\activity_dates`, `core_availability\info_module` | Tested with assign, quiz and page. Works generically for other types; those are not individually tested. |
+| `moodle_list_course_participants` | users | `get_enrolled_users()`, Moodle's user details function for field visibility | Tested |
+| `moodle_list_course_groups` | users | `groups_get_all_groups()`, `groups_get_all_groupings()` | Tested |
+| `moodle_list_grade_items` | grades | `grade_item::fetch_all()` | Tested |
+| `moodle_get_user_grades` | grades | External function `gradereport_user_get_grade_items` | Tested |
+| `moodle_list_item_grades` | grades | `grade_grade::fetch_users_grades()` | Tested |
+| `moodle_list_calendar_events` | calendar | `core_calendar\local\api::get_events()` | Tested |
+| `moodle_get_activity_completion` | completion | `completion_info` | Tested |
+| `moodle_list_course_completion` | completion | `completion_info::get_progress_all()` | Tested |
+
+Known gaps in these tools:
+
+- `moodle_list_course_participants` has no name search and lists active enrolments only.
+- `moodle_list_calendar_events` is capped by a limit instead of being paginated.
+- Course completion criteria details are not returned, only whether the course is complete.
+- Group visibility settings introduced in Moodle 4.2 are applied by Moodle's group API but have no dedicated test here.
+
+Everything else in the project brief is **not implemented yet**: all write tools, confirmation of sensitive operations,
+bulk operations, file handling, quiz attempts and assignment submissions, competencies, messaging, reports, backup,
+third-party plugin discovery, the adapter SDK, the administrator dashboard and audit dashboard, and OAuth.

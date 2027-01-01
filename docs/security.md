@@ -1,6 +1,6 @@
 # Security and threat model
 
-Status: outline, covering what exists at the end of Phase 1. It grows with each phase and becomes the security test
+Status: outline, covering what exists at the end of Phase 2. It grows with each phase and becomes the security test
 report in Phase 7. Every mitigation listed as implemented has an automated test, named in the last column.
 
 ## Principles
@@ -22,8 +22,13 @@ report in Phase 7. Every mitigation listed as implemented has an automated test,
 | Administrator token used as a master key | Site administrators cannot have tokens unless a separate setting is turned on. | Implemented | `token_manager_test::test_who_may_have_a_token` |
 | Token created while impersonating a user | Token creation is refused during "log in as". | Implemented | `token_manager_test::test_no_token_while_logged_in_as` |
 | Read-only token used to change data | Write tools are hidden from read-only tokens and refused again at execution. | Implemented (no write tools exist yet; tested with a test tool) | `protocol_test::test_read_only_token_cannot_reach_write_tools` |
-| Access to courses or activities hidden from the user | Access is decided by Moodle's own login and visibility checks. Hidden or restricted items are omitted. | Implemented for the three tools | `tools_test::test_get_course_contents_hides_what_the_user_cannot_see` |
-| Discovering that a hidden object exists | A missing course and a forbidden course return the same error. | Implemented | `tools_test::test_get_course_contents_denies_without_revealing_existence` |
+| Access to courses or activities hidden from the user | Access is decided by Moodle's own login and visibility checks. Hidden or restricted items are omitted. | Implemented | `tools_test::test_get_course_contents_hides_what_the_user_cannot_see` |
+| Reading other people's grades or completion | Own data needs the ordinary student permission; another user's needs the teacher permission in that course, and the target must be a participant the caller's groups allow. | Implemented | `read_tools_test::test_get_user_grades`, `test_completion` |
+| Seeing members of other groups in separate-groups courses | Listings are limited to the caller's own groups unless they may access all groups; a user in no group sees nobody. | Implemented | `read_tools_test::test_separate_groups_limit_what_is_listed`, `test_list_item_grades` |
+| Exposing email addresses and other identity fields | Moodle's own user-details function decides which fields the caller may see. | Implemented | `read_tools_test::test_list_course_participants` |
+| Hidden grade items and hidden grades | Left out unless the caller may view hidden grades; the student report is produced by Moodle's own user report. | Implemented | `read_tools_test::test_list_grade_items`, `test_get_user_grades` |
+| A tool the site or the token should not offer | Administrators switch toolsets off; users limit a token to toolsets; tools whose capability the user holds nowhere are not listed; an unlisted tool cannot be called. All of it is evaluated on every request. | Implemented | `registry_test` |
+| Discovering that a hidden object exists | Missing and forbidden courses, activities, users, groups and grade items return the same error. | Implemented | `tools_test::test_get_course_contents_denies_without_revealing_existence`, `read_tools_test::test_get_activity` |
 | Privilege escalation through tool parameters | Arguments are validated against a strict schema that rejects unknown properties. | Implemented | `components_test::test_schema_validator_rejects` |
 | Cross-site requests and DNS rebinding from a browser | The `Origin` header must be the site itself or an administrator-approved origin. No cookies are used. | Implemented | `endpoint_test::test_origin_validation` |
 | Denial of service | Per-token and per-user rate limits, request size limit checked before parsing, time limit per request. | Implemented | `endpoint_test::test_request_rate_limits`, `test_size_and_content_type` |
