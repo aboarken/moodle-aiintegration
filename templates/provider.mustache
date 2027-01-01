@@ -1,0 +1,126 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_aiintegration/provider
+
+    Plugin and Tool Manager detail: the tools of one plugin, for review, approval and testing.
+
+    Example context (json):
+    {
+        "action": "#", "listurl": "#", "sesskey": "abc", "component": "mod_attendance", "route": "Web service functions",
+        "routehelp": "The plugin's own web service functions.", "version": "2026010100", "approvedversion": "2026010100",
+        "status": "Approved", "approved": true, "compatible": true, "requiredcapability": "", "loaderror": null,
+        "lasterror": "", "lasterrortime": "", "lasttest": "1/01/27, 10:00", "lasttestok": true,
+        "lasttestresult": "12 tool definitions loaded.", "hastools": true, "haschanged": false,
+        "tools": [{
+            "name": "mod_attendance_get_sessions", "title": "Get sessions", "description": "Returns sessions.",
+            "class": "Read", "iswrite": false, "issensitive": false, "enabled": true, "sensitive": false,
+            "changed": false, "isnew": false, "schema": "{}"
+        }]
+    }
+}}
+<div class="local_aiintegration_provider">
+    <p><a href="{{listurl}}">&larr; {{#str}}providers, local_aiintegration{{/str}}</a></p>
+    <dl class="row">
+        <dt class="col-sm-3">{{#str}}provider:route, local_aiintegration{{/str}}</dt>
+        <dd class="col-sm-9">{{route}}<br><small class="text-muted">{{routehelp}}</small></dd>
+        <dt class="col-sm-3">{{#str}}provider:approval, local_aiintegration{{/str}}</dt>
+        <dd class="col-sm-9">{{status}}</dd>
+        <dt class="col-sm-3">{{#str}}version{{/str}}</dt>
+        <dd class="col-sm-9">{{version}}{{#approvedversion}} ({{#str}}provider:approvedversion, local_aiintegration, {{approvedversion}}{{/str}}){{/approvedversion}}</dd>
+        <dt class="col-sm-3">{{#str}}provider:lasttest, local_aiintegration{{/str}}</dt>
+        <dd class="col-sm-9">
+            {{#lasttest}}
+                {{lasttest}} –
+                {{#lasttestok}}{{#str}}provider:test_passed, local_aiintegration{{/str}}{{/lasttestok}}
+                {{^lasttestok}}{{#str}}provider:test_failed, local_aiintegration{{/str}}{{/lasttestok}}
+                <pre class="mb-0 small">{{lasttestresult}}</pre>
+            {{/lasttest}}
+            {{^lasttest}}{{#str}}never{{/str}}{{/lasttest}}
+        </dd>
+    </dl>
+    {{^compatible}}
+        <div class="alert alert-danger" role="alert">{{#str}}provider:incompatible, local_aiintegration{{/str}}</div>
+    {{/compatible}}
+    {{#loaderror}}
+        <div class="alert alert-danger" role="alert">{{#str}}provider:loaderror, local_aiintegration{{/str}} {{loaderror}}</div>
+    {{/loaderror}}
+    {{#lasterror}}
+        <div class="alert alert-warning" role="alert">{{#str}}provider:lasterror, local_aiintegration, {{lasterrortime}}{{/str}} {{lasterror}}</div>
+    {{/lasterror}}
+    {{#haschanged}}
+        <div class="alert alert-warning" role="alert">{{#str}}provider:changed_help, local_aiintegration{{/str}}</div>
+    {{/haschanged}}
+
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#hastools}}
+            <p>{{#str}}provider:review_help, local_aiintegration{{/str}}</p>
+            <div class="table-responsive">
+                <table class="table table-sm generaltable">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}provider:offer, local_aiintegration{{/str}}</th>
+                            <th scope="col">{{#str}}provider:tool, local_aiintegration{{/str}}</th>
+                            <th scope="col">{{#str}}provider:class, local_aiintegration{{/str}}</th>
+                            <th scope="col">{{#str}}provider:treatsensitive, local_aiintegration{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#tools}}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="enabled[{{name}}]" value="1" id="enabled_{{name}}" {{#enabled}}checked{{/enabled}}>
+                                    <label class="sr-only visually-hidden" for="enabled_{{name}}">{{#str}}provider:offer, local_aiintegration{{/str}} {{name}}</label>
+                                </td>
+                                <td>
+                                    <code>{{name}}</code>
+                                    {{#changed}}<span class="badge bg-warning text-dark badge-warning">{{#str}}provider:changed, local_aiintegration{{/str}}</span>{{/changed}}
+                                    {{#isnew}}<span class="badge bg-info text-white badge-info">{{#str}}provider:new, local_aiintegration{{/str}}</span>{{/isnew}}
+                                    <br><strong>{{title}}</strong><br>{{description}}
+                                    <details><summary>{{#str}}provider:schema, local_aiintegration{{/str}}</summary><pre class="small">{{schema}}</pre></details>
+                                </td>
+                                <td>{{class}}</td>
+                                <td>
+                                    {{#iswrite}}
+                                        {{#issensitive}}{{#str}}yes{{/str}}{{/issensitive}}
+                                        {{^issensitive}}
+                                            <input type="checkbox" name="sensitive[{{name}}]" value="1" id="sensitive_{{name}}" {{#sensitive}}checked{{/sensitive}}>
+                                            <label class="sr-only visually-hidden" for="sensitive_{{name}}">{{#str}}provider:treatsensitive, local_aiintegration{{/str}} {{name}}</label>
+                                        {{/issensitive}}
+                                    {{/iswrite}}
+                                </td>
+                            </tr>
+                        {{/tools}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="mb-3">
+                <label for="local_aiintegration_requiredcapability">{{#str}}provider:requiredcapability, local_aiintegration{{/str}}</label>
+                <input type="text" class="form-control" id="local_aiintegration_requiredcapability" name="requiredcapability"
+                       value="{{requiredcapability}}" placeholder="mod/example:manage" style="max-width: 30em">
+                <small class="form-text text-muted">{{#str}}provider:requiredcapability_help, local_aiintegration{{/str}}</small>
+            </div>
+            <button type="submit" name="action" value="approve" class="btn btn-primary">{{#str}}provider:approve, local_aiintegration{{/str}}</button>
+        {{/hastools}}
+        <button type="submit" name="action" value="test" class="btn btn-secondary">{{#str}}provider:runtest, local_aiintegration{{/str}}</button>
+        {{#approved}}
+            <button type="submit" name="action" value="disable" class="btn btn-secondary">{{#str}}provider:disable, local_aiintegration{{/str}}</button>
+        {{/approved}}
+        <button type="submit" name="action" value="reject" class="btn btn-outline-danger">{{#str}}provider:reject, local_aiintegration{{/str}}</button>
+    </form>
+</div>

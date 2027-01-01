@@ -101,6 +101,25 @@ abstract class tool {
         return self::OP_READ;
     }
 
+    /** @var bool Whether an administrator requires this tool to be treated as sensitive. */
+    private bool $forcedsensitive = false;
+
+    /**
+     * The operation class in effect: the tool's own, or sensitive when an administrator raised it.
+     *
+     * @return string One of the OP_ constants.
+     */
+    final public function opclass(): string {
+        return $this->forcedsensitive && $this instanceof write_tool ? self::OP_SENSITIVE : $this->operation_class();
+    }
+
+    /**
+     * Treat this tool as sensitive, whatever it declares. Only has an effect on tools that change Moodle.
+     */
+    final public function force_sensitive(): void {
+        $this->forcedsensitive = true;
+    }
+
     /**
      * Whether calling the tool again with the same arguments has no further effect.
      *
@@ -144,7 +163,7 @@ abstract class tool {
      * @return array
      */
     final public function definition(): array {
-        $class = $this->operation_class();
+        $class = $this->opclass();
         $input = $this->input_schema();
         if (empty($input['properties'])) {
             // An empty PHP array would be encoded as a JSON array.

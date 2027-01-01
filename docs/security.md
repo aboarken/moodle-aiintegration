@@ -1,6 +1,6 @@
 # Security and threat model
 
-Status: outline, covering what exists at the end of Phase 3. It grows with each phase and becomes the security test
+Status: outline, covering what exists at the end of Phase 4. It grows with each phase and becomes the security test
 report in Phase 7. Every mitigation listed as implemented has an automated test, named in the last column.
 
 ## Principles
@@ -48,7 +48,11 @@ report in Phase 7. Every mitigation listed as implemented has an automated test,
 | Information leak through error messages | Internal exceptions are reported as a generic error with a code; details go to the server log only. | Implemented | `protocol_test::test_internal_failures_do_not_leak_details` |
 | Prompt injection through Moodle content | Tool names, descriptions and schemas are static. User-written text is returned only in data fields, labelled as untrusted in the schema, and the server instructions tell the model to treat it as data. | Partly implemented. This reduces the risk; it cannot remove it, because the server does not control the model. Confirmation of sensitive operations, and strict mode in particular, is the main defence. | `protocol_test::test_tool_definitions` |
 | Malicious AI client | A client can do whatever its token allows. Scope, expiry, rate limits and the audit log bound and record it. Sensitive operations can be made to require approval in the Moodle interface (strict mode). | Implemented | |
-| Malicious adapter or tool description | Not applicable yet: third-party tools arrive in Phase 4, with administrator review of every definition. | Planned | |
+| A plugin exposing itself without consent | Installing a plugin offers nothing. An administrator approves each tool; tools that change data start unticked. | Implemented | `provider_test::test_nothing_is_offered_before_approval` |
+| Malicious or changed tool description ("tool poisoning") | Administrators review every name, description and schema before approval. A tool whose definition changes afterwards is withheld until approved again. | Implemented | `provider_test::test_changed_definition_needs_new_approval` |
+| Adapter calling internals or bypassing permissions | Adapters are ordinary Moodle plugins, installed by an administrator; there is no way to upload or paste code. The SDK makes the checked path the short path, but an installed adapter is trusted code, like any plugin. | Implemented; residual risk stated | |
+| A broken or incompatible adapter taking the service down | Failures are contained per plugin and recorded; incompatible versions are switched off, retested, and reported to administrators. | Implemented | `provider_test::test_failing_adapter_is_isolated`, `test_incompatible_adapter_is_switched_off_and_reported` |
+| A plugin's web service function doing more than its description says | The function runs as the user and does its own checks; the administrator can require confirmation for it and restrict it with an additional capability. The preview cannot say more than the call itself. | Implemented; residual risk stated | `provider_test::test_external_function_bridge` |
 | Server-side request forgery | Not applicable yet: no tool fetches URLs. | Planned (Phase 3) | |
 
 ## Known limitations

@@ -114,6 +114,10 @@ $newtoken = $SESSION->local_aiintegration_newtoken ?? null;
 unset($SESSION->local_aiintegration_newtoken);
 
 $now = time();
+$toolsetnames = registry::selectable_toolsets();
+foreach (registry::OPTIONAL_TOOLSETS as $toolset) {
+    $toolsetnames += [$toolset => get_string('toolset_' . $toolset, 'local_aiintegration')];
+}
 $tokens = [];
 foreach (manager::get_user_tokens($USER->id) as $token) {
     $status = manager::connection_status($token, $now);
@@ -126,8 +130,8 @@ foreach (manager::get_user_tokens($USER->id) as $token) {
         'isoauth' => $isoauth,
         'scope' => get_string('scope_' . $token->scope . '_short', 'local_aiintegration'),
         'toolsets' => implode(', ', array_map(
-            fn($toolset) => get_string('toolset_' . $toolset, 'local_aiintegration'),
-            array_intersect(registry::OPTIONAL_TOOLSETS, explode(',', (string) $token->toolsets))
+            fn($toolset) => $toolsetnames[$toolset] ?? $toolset,
+            array_filter(explode(',', (string) $token->toolsets))
         )),
         'created' => userdate($token->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
         'expires' => userdate($ends, get_string('strftimedatetimeshort', 'langconfig')),

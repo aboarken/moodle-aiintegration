@@ -93,6 +93,12 @@ class registry {
         foreach (self::$testtools ?? [] as $tool) {
             $tools[$tool->name()] = $tool;
         }
+        // Tools of plugins an administrator approved. A built-in tool always wins a name clash.
+        foreach (\local_aiintegration\provider\manager::active_tools() as $name => $entry) {
+            if (!isset($tools[$name])) {
+                $tools[$name] = $entry['tool'];
+            }
+        }
         ksort($tools);
         return $tools;
     }
@@ -106,14 +112,19 @@ class registry {
      */
     public static function available_to(identity $identity): array {
         $tools = [];
+        $provided = \local_aiintegration\provider\manager::active_tools();
         foreach (self::all() as $name => $tool) {
-            if ($tool->operation_class() !== tool::OP_READ && !$identity->can_write()) {
+            if ($tool->opclass() !== tool::OP_READ && !$identity->can_write()) {
                 continue;
             }
             if (!self::is_toolset_enabled($tool->toolset()) || !$identity->allows_toolset($tool->toolset())) {
                 continue;
             }
             if (!$tool->is_listed_for($identity)) {
+                continue;
+            }
+            $extra = $provided[$name]['capability'] ?? null;
+            if ($extra !== null && !\local_aiintegration\permission\engine::has_capability_anywhere($extra, $identity->user)) {
                 continue;
             }
             $tools[$name] = $tool;
@@ -131,6 +142,10 @@ class registry {
         if ($toolset === self::TOOLSET_CORE || (PHPUNIT_TEST && $toolset === 'test')) {
             return true;
         }
+        // The toolset of an approved plugin is the plugin itself; approval is what switches it on.
+        if (in_array($toolset, \local_aiintegration\provider\manager::active_components(), true)) {
+            return true;
+        }
         return in_array($toolset, self::enabled_toolsets(), true);
     }
 
@@ -142,6 +157,24 @@ class registry {
     public static function enabled_toolsets(): array {
         $enabled = explode(',', (string) config::get('enabledtoolsets'));
         return array_values(array_intersect(self::OPTIONAL_TOOLSETS, $enabled));
+    }
+
+    /**
+     * The toolsets a token can be limited to: the enabled built-in ones and the approved plugins.
+     *
+     * @return string[] Toolset name => display name.
+     */
+    public static function selectable_toolsets(): array {
+        $toolsets = [];
+        foreach (self::enabled_toolsets() as $toolset) {
+            $toolsets[$toolset] = get_string('toolset_' . $toolset, 'local_aiintegration');
+        }
+        foreach (\local_aiintegration\provider\manager::active_components() as $component) {
+            $plugin = \local_aiintegration\provider\manager::plugin_info($component);
+            $toolsets[$component] = get_string('toolset_plugin', 'local_aiintegration', $plugin ? $plugin->displayname
+                : $component);
+        }
+        return $toolsets;
     }
 
     /**

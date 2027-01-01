@@ -49,7 +49,7 @@ class executor {
 
         try {
             // Defence in depth: the registry already hides write tools from read-only credentials.
-            if ($tool->operation_class() !== tool::OP_READ && !$identity->can_write()) {
+            if ($tool->opclass() !== tool::OP_READ && !$identity->can_write()) {
                 throw new tool_exception('read_only_token', 'This access token is read-only.', 'denied');
             }
             $confirmationid = null;
@@ -124,7 +124,7 @@ class executor {
             'tokenid' => $identity->token->id,
             'tokenhint' => $identity->token->tokenhint,
             'toolname' => $tool->name(),
-            'opclass' => $tool->operation_class(),
+            'opclass' => $tool->opclass(),
             'contextid' => $result->contextid ?? null,
             'courseid' => $result->courseid ?? null,
             'objecttype' => $result->objecttype ?? null,
@@ -140,7 +140,7 @@ class executor {
         \local_aiintegration\event\tool_executed::create([
             'context' => $context ?: \context_system::instance(),
             'userid' => $identity->user->id,
-            'other' => ['toolname' => $tool->name(), 'status' => $status, 'opclass' => $tool->operation_class()],
+            'other' => ['toolname' => $tool->name(), 'status' => $status, 'opclass' => $tool->opclass()],
         ])->trigger();
 
         if ($status === 'success' || $status === 'preview') {

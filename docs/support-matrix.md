@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated at the end of Phase 3. "Tested" means the automated tests pass on that Moodle version.
+Last updated at the end of Phase 4. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -112,6 +112,31 @@ Notes on the write tools:
 - Not available: uploading by URL, activity types other than the seven listed, course format changes, groupings,
   enrolment methods other than manual, replies to forum posts, grade changes, user account changes.
 
+## Third-party plugins
+
+Any installed plugin can offer tools once an administrator approves it in the AI Plugin and Tool Manager, through one
+of two routes. Only combinations that were actually tested are listed as tested.
+
+| Route | Status |
+|---|---|
+| Web service functions (`db/services.php`) of any plugin | Implemented. Parameters and return values are converted to tool schemas; the function is called as the current user, the way Moodle's web service servers call it. |
+| Adapters (a class in the plugin's `aiintegration` namespace, in the plugin itself or a separate one) | Implemented, with a public, versioned API and a [developer guide](adapter-guide.md). |
+| Plugins with neither | Listed as "Requires an adapter". |
+
+| Plugin | Route | Moodle | What was tested |
+|---|---|---|---|
+| Attendance (`mod_attendance`, third-party) | Web service functions | 4.5 and 5.3, real sites | Review and approval in the admin screens; `add_attendance`, `add_session` (with confirmation required by the administrator), `get_sessions`, an error case. Other functions not exercised. |
+| Forum (`mod_forum`, ships with Moodle) | Web service functions | 4.5 and 5.3, automated | `get_forums_by_courses`, `add_discussion`, permission refusal, argument validation. |
+| Course notes example (`local_aiexample`, in this repository) | Adapter | 4.5 and 5.3, automated and real sites | All three tools, as teacher, student and outsider. |
+
+No other third-party plugin has been tested. The plugins named in the project brief (Custom Certificate, BigBlueButton,
+Zoom, Scheduler, Questionnaire and so on) are expected to work through the web service route to the extent that they
+declare external functions, but that is untested.
+
+Limits of the web service route: the preview of a change can only restate the call, because an external function
+cannot be asked what it would do; functions that do not require login or are deprecated are never offered; file
+uploads through external functions are not supported.
+
 Known gaps in these tools:
 
 - `moodle_list_course_participants` has no name search and lists active enrolments only.
@@ -119,5 +144,4 @@ Known gaps in these tools:
 - Course completion criteria details are not returned, only whether the course is complete.
 - Group visibility settings introduced in Moodle 4.2 are applied by Moodle's group API but have no dedicated test here.
 
-Everything else in the project brief is **not implemented yet**: bulk operations, quiz attempts and assignment submissions, competencies, messaging, reports, backup,
-third-party plugin discovery, the adapter SDK, and the administrator dashboard and audit dashboard.
+Everything else in the project brief is **not implemented yet**: bulk operations, quiz attempts and assignment submissions, competencies, messaging, reports, backup, and the administrator dashboard and audit dashboard.

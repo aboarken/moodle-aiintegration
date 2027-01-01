@@ -39,6 +39,7 @@ abstract class mcp_testcase extends \advanced_testcase {
         parent::setUp();
         $this->resetAfterTest();
         set_config('enabled', 1, 'local_aiintegration');
+        \local_aiintegration\provider\manager::reset();
     }
 
     /**
@@ -46,6 +47,7 @@ abstract class mcp_testcase extends \advanced_testcase {
      */
     protected function tearDown(): void {
         \local_aiintegration\registry\registry::set_test_tools(null);
+        \local_aiintegration\provider\manager::set_test_adapters(null);
         parent::tearDown();
     }
 

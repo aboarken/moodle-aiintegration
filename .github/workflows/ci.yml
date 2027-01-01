@@ -98,3 +98,12 @@ jobs:
       - name: Tool definitions load outside PHPUnit
         if: ${{ !cancelled() }}
         run: php "$(find moodle -path '*/local/aiintegration/cli/selfcheck.php' | head -n 1)"
+
+      - name: Example adapter plugin works end to end
+        if: ${{ !cancelled() }}
+        run: |
+          plugindir=$(dirname "$(find moodle -path '*/local/aiintegration/version.php' | head -n 1)")
+          cp -r "$plugindir/examples/local_aiexample" "$plugindir/../aiexample"
+          cd moodle
+          php "$(find . -path '*/admin/tool/phpunit/cli/init.php' | head -n 1)"
+          vendor/bin/phpunit --testsuite local_aiexample_testsuite

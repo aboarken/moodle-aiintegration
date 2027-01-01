@@ -97,10 +97,11 @@ class manager {
             throw new \moodle_exception('error:namerequired', 'local_aiintegration');
         }
         $iprestriction = self::normalise_ip_list($iprestriction);
-        if (array_diff($toolsets, registry::OPTIONAL_TOOLSETS)) {
+        $selectable = array_keys(registry::selectable_toolsets());
+        if (array_diff($toolsets, registry::OPTIONAL_TOOLSETS, $selectable)) {
             throw new \moodle_exception('error:invalidtoolset', 'local_aiintegration');
         }
-        $toolsets = array_values(array_intersect(registry::OPTIONAL_TOOLSETS, $toolsets));
+        $toolsets = array_values(array_intersect(array_unique(array_merge(registry::OPTIONAL_TOOLSETS, $selectable)), $toolsets));
 
         $now = time();
         $max = config::get_int('maxtokens');

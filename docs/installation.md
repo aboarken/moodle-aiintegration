@@ -47,6 +47,23 @@ against the user's Moodle permissions.
   Use this if you do not want to rely on the assistant showing the preview to the user honestly.
 - Uploads are limited by **Maximum uploaded file size** and **Allowed file types for uploads**.
 
+## Third-party plugins
+
+*Site administration > Plugins > Local plugins > AI Plugin and Tool Manager* lists installed plugins and how each could
+be connected: through its own web service functions, through an adapter, or not at all ("Requires an adapter").
+Plugins that ship with Moodle are hidden unless you ask for them.
+
+1. Choose **Review** for a plugin.
+2. Read each tool's description and arguments. They are shown to the AI model, so treat them like code you are
+   approving. Read tools are ticked by default; tools that change data are not.
+3. Optionally tick **Always confirm** for tools that should be previewed and confirmed, and name an **Additional
+   capability** users must hold.
+4. **Approve the ticked tools**, then **Run self-test**.
+
+Approval never gives a user more than their Moodle permissions allow. After a plugin is upgraded, tools whose
+definition changed wait for a new review, incompatible adapters are switched off, and administrators are notified.
+Adapters are installed like any other plugin; see the [adapter developer guide](adapter-guide.md).
+
 ## Upgrading
 
 Toolsets added by a new version stay switched off on sites that already saved their toolset setting, so an upgrade

@@ -34,6 +34,12 @@ if ($hassiteconfig) {
         'local/aiintegration:manage'
     );
     $ADMIN->add('localplugins', $settings);
+    $ADMIN->add('localplugins', new admin_externalpage(
+        'local_aiintegration_providers',
+        new lang_string('providers', 'local_aiintegration'),
+        new moodle_url('/local/aiintegration/admin/providers.php'),
+        'local/aiintegration:manage'
+    ));
 
     if ($ADMIN->fulltree) {
         $plugin = 'local_aiintegration';

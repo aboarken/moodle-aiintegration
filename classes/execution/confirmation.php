@@ -56,7 +56,7 @@ class confirmation {
      * @return bool
      */
     public static function required_for(tool $tool): bool {
-        $class = $tool->operation_class();
+        $class = $tool->opclass();
         return $class === tool::OP_SENSITIVE || ($class === tool::OP_WRITE && config::is_on('confirmwrites'));
     }
 
@@ -67,7 +67,7 @@ class confirmation {
      * @return bool
      */
     public static function is_strict_for(tool $tool): bool {
-        return config::is_on('strictconfirm') && $tool->operation_class() === tool::OP_SENSITIVE;
+        return config::is_on('strictconfirm') && $tool->opclass() === tool::OP_SENSITIVE;
     }
 
     /**

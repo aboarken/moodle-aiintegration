@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_aiintegration/providers
+
+    Plugin and Tool Manager overview: installed plugins and their state as providers of AI tools.
+
+    Example context (json):
+    {
+        "hasrows": true,
+        "showall": false,
+        "toggleurl": "#",
+        "rows": [{
+            "name": "Attendance", "component": "mod_attendance", "type": "mod", "version": "2026010100",
+            "installed": "Enabled", "route": "Web service functions", "functions": 12, "status": "Approved",
+            "approved": true, "tools": "5 / 12", "compatible": "Yes", "incompatible": false,
+            "lasttest": "1/01/27, 10:00 – Passed", "haserror": false, "reviewurl": "#"
+        }]
+    }
+}}
+<div class="local_aiintegration_providers">
+    <p>{{#str}}providers_desc, local_aiintegration{{/str}}</p>
+    <p>
+        <a href="{{toggleurl}}">
+            {{#showall}}{{#str}}providers_hidestandard, local_aiintegration{{/str}}{{/showall}}
+            {{^showall}}{{#str}}providers_showstandard, local_aiintegration{{/str}}{{/showall}}
+        </a>
+    </p>
+    {{#hasrows}}
+        <div class="table-responsive">
+            <table class="table table-sm generaltable">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}plugin{{/str}}</th>
+                        <th scope="col">{{#str}}provider:type, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}version{{/str}}</th>
+                        <th scope="col">{{#str}}provider:installed, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}provider:route, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}provider:approval, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}provider:tools, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}provider:compatible, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}provider:lasttest, local_aiintegration{{/str}}</th>
+                        <th scope="col"><span class="sr-only visually-hidden">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                        <tr>
+                            <th scope="row">{{name}}<br><small class="text-muted"><code>{{component}}</code></small></th>
+                            <td>{{type}}</td>
+                            <td>{{version}}</td>
+                            <td>{{installed}}</td>
+                            <td>{{route}}{{#functions}} ({{functions}}){{/functions}}</td>
+                            <td>{{#approved}}<span class="badge bg-success text-white badge-success">{{status}}</span>{{/approved}}{{^approved}}{{status}}{{/approved}}</td>
+                            <td>{{tools}}</td>
+                            <td>{{#incompatible}}<span class="badge bg-danger text-white badge-danger">{{compatible}}</span>{{/incompatible}}{{^incompatible}}{{compatible}}{{/incompatible}}</td>
+                            <td>{{lasttest}}{{#haserror}}<br><span class="badge bg-warning text-dark badge-warning">{{#str}}provider:haserror, local_aiintegration{{/str}}</span>{{/haserror}}</td>
+                            <td>{{#reviewurl}}<a class="btn btn-sm btn-secondary" href="{{reviewurl}}">{{#str}}provider:review, local_aiintegration{{/str}}</a>{{/reviewurl}}</td>
+                        </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasrows}}
+    {{^hasrows}}
+        <p class="text-muted">{{#str}}providers_none, local_aiintegration{{/str}}</p>
+    {{/hasrows}}
+</div>

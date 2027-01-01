@@ -123,5 +123,32 @@ function xmldb_local_aiintegration_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2027010300, 'local', 'aiintegration');
     }
 
+    if ($oldversion < 2027010400) {
+        // Third-party plugin providers.
+        $table = new xmldb_table('local_aiintegration_provider');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('component', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('route', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('status', XMLDB_TYPE_CHAR, '15', null, XMLDB_NOTNULL, null, 'pending');
+        $table->add_field('approvedversion', XMLDB_TYPE_CHAR, '30', null, null, null, null);
+        $table->add_field('toolsettings', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('requiredcapability', XMLDB_TYPE_CHAR, '255', null, null, null, null);
+        $table->add_field('incompatible', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('lasttest', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_field('lasttestok', XMLDB_TYPE_INTEGER, '1', null, null, null, null);
+        $table->add_field('lasttestresult', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('lasterror', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('lasterrortime', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('usermodified', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('component-route', XMLDB_KEY_UNIQUE, ['component', 'route']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_plugin_savepoint(true, 2027010400, 'local', 'aiintegration');
+    }
+
     return true;
 }
