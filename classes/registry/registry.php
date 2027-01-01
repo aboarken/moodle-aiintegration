@@ -44,13 +44,37 @@ class registry {
         \local_aiintegration\tools\core\list_calendar_events::class,
         \local_aiintegration\tools\core\get_activity_completion::class,
         \local_aiintegration\tools\core\list_course_completion::class,
+        \local_aiintegration\tools\core\create_page::class,
+        \local_aiintegration\tools\core\create_url::class,
+        \local_aiintegration\tools\core\create_label::class,
+        \local_aiintegration\tools\core\create_file::class,
+        \local_aiintegration\tools\core\create_folder::class,
+        \local_aiintegration\tools\core\create_assignment::class,
+        \local_aiintegration\tools\core\create_forum::class,
+        \local_aiintegration\tools\core\update_activity::class,
+        \local_aiintegration\tools\core\move_activity::class,
+        \local_aiintegration\tools\core\delete_activity::class,
+        \local_aiintegration\tools\core\create_course::class,
+        \local_aiintegration\tools\core\update_course::class,
+        \local_aiintegration\tools\core\delete_course::class,
+        \local_aiintegration\tools\core\create_section::class,
+        \local_aiintegration\tools\core\update_section::class,
+        \local_aiintegration\tools\core\delete_section::class,
+        \local_aiintegration\tools\core\search_users::class,
+        \local_aiintegration\tools\core\enrol_user::class,
+        \local_aiintegration\tools\core\unenrol_user::class,
+        \local_aiintegration\tools\core\create_group::class,
+        \local_aiintegration\tools\core\update_group::class,
+        \local_aiintegration\tools\core\delete_group::class,
+        \local_aiintegration\tools\core\set_group_members::class,
+        \local_aiintegration\tools\core\post_forum_discussion::class,
     ];
 
     /** @var string The toolset that is always available. */
     public const TOOLSET_CORE = 'core';
 
     /** @var string[] Toolsets an administrator can switch on and off, and a user can limit a token to. */
-    public const OPTIONAL_TOOLSETS = ['courses', 'users', 'grades', 'calendar', 'completion'];
+    public const OPTIONAL_TOOLSETS = ['courses', 'content', 'users', 'communication', 'grades', 'calendar', 'completion'];
 
     /** @var tool[]|null Extra tools registered for tests. */
     private static ?array $testtools = null;

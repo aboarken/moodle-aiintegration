@@ -111,6 +111,13 @@ if ($hassiteconfig) {
         ));
         $text('tokenretention');
 
+        // Changes.
+        $settings->add(new admin_setting_heading("$plugin/changes", new lang_string('settings:changes', $plugin), ''));
+        $checkbox('confirmwrites');
+        $checkbox('strictconfirm');
+        $text('maxuploadbytes');
+        $text('allowedfileextensions', PARAM_TEXT);
+
         // Sign-in through OAuth.
         $settings->add(new admin_setting_heading(
             "$plugin/oauth",

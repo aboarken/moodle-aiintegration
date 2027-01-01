@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated at the end of Phase 2b. "Tested" means the automated tests pass on that Moodle version.
+Last updated at the end of Phase 3. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -56,8 +56,11 @@ When an administrator disables a sign-in method, tokens of its users stop workin
 
 ## Tools
 
-All tools are read-only. "Tested" means automated tests pass on Moodle 4.5 and 5.3 locally and on 4.5 to 5.3 in CI, and
-the tool was called through the official MCP SDK client on real 4.5 and 5.3 sites.
+"Tested" means automated tests pass on Moodle 4.5 and 5.3 locally, and the tool was called through the official MCP
+SDK client on real 4.5 and 5.3 sites. Operation class: R read, W write (runs at once unless the administrator requires
+confirmation for every change), S sensitive (always previewed and confirmed).
+
+### Read tools
 
 | Tool | Toolset | Moodle API used | Status |
 |---|---|---|---|
@@ -67,15 +70,47 @@ the tool was called through the official MCP SDK client on real 4.5 and 5.3 site
 | `moodle_get_course` | courses | Course record after Moodle's course access check | Tested |
 | `moodle_get_course_contents` | courses | `get_fast_modinfo()` | Tested |
 | `moodle_list_categories` | courses | `core_course_category::make_categories_list()` | Tested |
-| `moodle_get_activity` | courses | `get_fast_modinfo()`, `core\activity_dates`, `core_availability\info_module` | Tested with assign, quiz and page. Works generically for other types; those are not individually tested. |
-| `moodle_list_course_participants` | users | `get_enrolled_users()`, Moodle's user details function for field visibility | Tested |
+| `moodle_get_activity` | courses | `get_fast_modinfo()`, `core\activity_dates`, `core_availability\info_module` | Tested with assign, quiz and page. Generic for other types; not individually tested. |
+| `moodle_list_course_participants` | users | `get_enrolled_users()`, Moodle's user details function | Tested |
 | `moodle_list_course_groups` | users | `groups_get_all_groups()`, `groups_get_all_groupings()` | Tested |
+| `moodle_search_users` | users | `users_search_sql()`, `core_user\fields` | Tested |
 | `moodle_list_grade_items` | grades | `grade_item::fetch_all()` | Tested |
 | `moodle_get_user_grades` | grades | External function `gradereport_user_get_grade_items` | Tested |
 | `moodle_list_item_grades` | grades | `grade_grade::fetch_users_grades()` | Tested |
 | `moodle_list_calendar_events` | calendar | `core_calendar\local\api::get_events()` | Tested |
 | `moodle_get_activity_completion` | completion | `completion_info` | Tested |
 | `moodle_list_course_completion` | completion | `completion_info::get_progress_all()` | Tested |
+
+### Tools that change Moodle
+
+| Tool | Class | Toolset | Moodle API used | Status |
+|---|---|---|---|---|
+| `moodle_create_course` | W | courses | `create_course()` | Tested (automated only; the test-site teacher cannot create courses) |
+| `moodle_update_course` | W | courses | `update_course()` | Tested (automated only) |
+| `moodle_delete_course` | S | courses | `can_delete_course()`, `delete_course()` | Tested (automated only) |
+| `moodle_create_section` | W | courses | `core_courseformat\formatactions::section()` | Tested |
+| `moodle_update_section` | W | courses | Same; moving uses `move_at()` on 5.x and `move_section_to()` on 4.5 | Tested (automated only) |
+| `moodle_delete_section` | S | courses | `course_can_delete_section()`, section actions `delete()` | Tested (automated only) |
+| `moodle_create_page`, `_url`, `_label`, `_file`, `_folder`, `_assignment`, `_forum` | W | content | `add_moduleinfo()` | Tested; page, assignment and file also on real sites |
+| `moodle_update_activity` | W | content | `update_moduleinfo()` for settings and descriptions; cm actions `rename()` and `set_visibility()` otherwise | Tested for the seven types above. Other types: name and visibility only. |
+| `moodle_move_activity` | W | content | cm actions `move_before()`/`move_end_section()` on 5.x, `moveto_module()` on 4.5 | Tested (automated only) |
+| `moodle_delete_activity` | S | content | cm actions `delete()` on 5.x, `course_delete_module()` on 4.5 | Tested |
+| `moodle_enrol_user` | S | users | Manual enrolment plugin `enrol_user()`, `get_assignable_roles()` | Tested (automated only) |
+| `moodle_unenrol_user` | S | users | Manual enrolment plugin `unenrol_user()` | Tested (automated only) |
+| `moodle_create_group`, `moodle_update_group` | W | users | `groups_create_group()`, `groups_update_group()` | Tested |
+| `moodle_delete_group` | S | users | `groups_delete_group()` | Tested (automated only) |
+| `moodle_set_group_members` | W | users | `groups_add_member()`, `groups_remove_member()` | Tested |
+| `moodle_post_forum_discussion` | S | communication | `forum_user_can_post_discussion()`, `forum_add_discussion()` | Tested, including a course announcement |
+
+Notes on the write tools:
+
+- `update_moduleinfo()` expects Moodle's complete settings form. For each supported type the plugin fills in what the
+  form would have sent unchanged; this is the "only route the Moodle UI itself uses" case from the brief, and each type
+  has a test proving untouched settings survive.
+- Rich text from an assistant (Markdown, HTML or plain) is converted to HTML and purified before it is stored.
+- Files arrive base64 encoded. Limits: size, allowed extensions, content sniffing, antivirus scan, unique plain names.
+- Not available: uploading by URL, activity types other than the seven listed, course format changes, groupings,
+  enrolment methods other than manual, replies to forum posts, grade changes, user account changes.
 
 Known gaps in these tools:
 
@@ -84,6 +119,5 @@ Known gaps in these tools:
 - Course completion criteria details are not returned, only whether the course is complete.
 - Group visibility settings introduced in Moodle 4.2 are applied by Moodle's group API but have no dedicated test here.
 
-Everything else in the project brief is **not implemented yet**: all write tools, confirmation of sensitive operations,
-bulk operations, file handling, quiz attempts and assignment submissions, competencies, messaging, reports, backup,
+Everything else in the project brief is **not implemented yet**: bulk operations, quiz attempts and assignment submissions, competencies, messaging, reports, backup,
 third-party plugin discovery, the adapter SDK, and the administrator dashboard and audit dashboard.

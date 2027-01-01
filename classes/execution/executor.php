@@ -19,6 +19,7 @@ namespace local_aiintegration\execution;
 use local_aiintegration\audit\logger;
 use local_aiintegration\auth\identity;
 use local_aiintegration\registry\tool;
+use local_aiintegration\registry\write_tool;
 
 /**
  * Runs a tool call: validation, execution, error mapping and auditing.
@@ -51,8 +52,51 @@ class executor {
             if ($tool->operation_class() !== tool::OP_READ && !$identity->can_write()) {
                 throw new tool_exception('read_only_token', 'This access token is read-only.', 'denied');
             }
+            $confirmationid = null;
+            if ($tool instanceof write_tool) {
+                // The confirmation id is part of the protocol around the tool, not one of its arguments.
+                $confirmationid = $arguments['confirmation_id'] ?? null;
+                unset($arguments['confirmation_id']);
+                if ($confirmationid !== null && !is_string($confirmationid)) {
+                    throw new tool_exception('invalid_arguments', 'Invalid arguments: confirmation_id must be a string.');
+                }
+            }
             $validated = schema_validator::validate($arguments, $tool->input_schema());
-            $result = $tool->execute($validated, $identity);
+            if (!$tool instanceof write_tool) {
+                $result = $tool->execute($validated, $identity);
+            } else if (confirmation::required_for($tool) && $confirmationid === null) {
+                // First call: check everything, describe the change, change nothing.
+                $plan = $tool->plan($validated, $identity);
+                [$id, $strict, $lifetime] = confirmation::create($identity, $tool, $validated, $plan->preview);
+                $status = 'preview';
+                $result = new tool_result([
+                    'status' => 'confirmation_required',
+                    'confirmation' => [
+                        'confirmation_id' => $id,
+                        'expires_in_seconds' => $lifetime,
+                        'approve_in_moodle' => $strict,
+                        'preview' => $plan->preview,
+                        'instructions' => $strict
+                            ? 'Nothing has been changed. Tell the user exactly what this preview says will happen, and ask '
+                                . 'them to approve it in Moodle under Preferences > AI Integrations. After they confirm they '
+                                . 'have approved it, call this tool again with the same arguments plus confirmation_id.'
+                            : 'Nothing has been changed. Tell the user exactly what this preview says will happen and ask '
+                                . 'whether to go ahead. Only if they clearly agree, call this tool again with the same '
+                                . 'arguments plus confirmation_id. Never confirm on your own initiative.',
+                    ],
+                ]);
+            } else {
+                if (confirmation::required_for($tool)) {
+                    confirmation::consume($confirmationid, $identity, $tool, $validated);
+                }
+                // Every permission check runs again here, at the moment of the change.
+                $done = $tool->execute($validated, $identity);
+                $result = new tool_result(['status' => 'done', 'result' => $done->data ?: new \stdClass()]);
+                $result->contextid = $done->contextid;
+                $result->courseid = $done->courseid;
+                $result->objecttype = $done->objecttype;
+                $result->objectid = $done->objectid;
+            }
         } catch (tool_exception $e) {
             $status = $e->status;
             $errorcode = $e->errorcode;
@@ -68,7 +112,7 @@ class executor {
             $message = 'The operation failed inside Moodle and nothing was returned. Error code: ' . $errorcode . '.';
             debugging('local_aiintegration tool ' . $tool->name() . ' failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
-        if ($status !== 'success' && !$intransaction && $DB->is_transaction_started()) {
+        if (!in_array($status, ['success', 'preview'], true) && !$intransaction && $DB->is_transaction_started()) {
             // The tool failed inside a transaction it opened. Undo it now, so the audit record below is kept.
             $DB->force_transaction_rollback();
         }
@@ -99,7 +143,7 @@ class executor {
             'other' => ['toolname' => $tool->name(), 'status' => $status, 'opclass' => $tool->operation_class()],
         ])->trigger();
 
-        if ($status === 'success') {
+        if ($status === 'success' || $status === 'preview') {
             return [true, $result->data];
         }
         return [false, ['error' => $errorcode, 'message' => $message]];

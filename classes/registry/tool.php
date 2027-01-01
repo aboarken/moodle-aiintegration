@@ -150,12 +150,50 @@ abstract class tool {
             // An empty PHP array would be encoded as a JSON array.
             $input['properties'] = new \stdClass();
         }
+        $output = $this->output_schema();
+        $description = $this->description();
+        if ($this instanceof write_tool) {
+            // Every tool that changes Moodle speaks the same preview-and-confirm protocol.
+            $input['properties']['confirmation_id'] = [
+                'type' => 'string',
+                'description' => 'Only when a previous call returned status "confirmation_required": the confirmation_id '
+                    . 'from that response, sent together with exactly the same arguments, after the user agreed.',
+            ];
+            $output = [
+                'type' => 'object',
+                'properties' => [
+                    'status' => ['type' => 'string', 'enum' => ['done', 'confirmation_required'],
+                        'description' => 'done: the change was made. confirmation_required: nothing was changed yet.'],
+                    'result' => $output,
+                    'confirmation' => [
+                        'type' => 'object',
+                        'description' => 'Present when status is confirmation_required.',
+                        'properties' => [
+                            'confirmation_id' => ['type' => 'string'],
+                            'expires_in_seconds' => ['type' => 'integer'],
+                            'approve_in_moodle' => ['type' => 'boolean',
+                                'description' => 'True when the user must approve in the Moodle interface first.'],
+                            'preview' => ['type' => 'object', 'description' => 'What will change if confirmed.'],
+                            'instructions' => ['type' => 'string'],
+                        ],
+                        'required' => ['confirmation_id', 'expires_in_seconds', 'approve_in_moodle', 'preview', 'instructions'],
+                    ],
+                ],
+                'required' => ['status'],
+            ];
+            $description .= $class === self::OP_SENSITIVE
+                ? ' This operation always needs the user\'s confirmation: the first call changes nothing and returns a '
+                    . 'preview with a confirmation_id; show the preview to the user, and call again with the confirmation_id '
+                    . 'only after they agree.'
+                : ' If the response has status "confirmation_required", nothing was changed: show the preview to the user '
+                    . 'and call again with the confirmation_id only after they agree.';
+        }
         return [
             'name' => $this->name(),
             'title' => $this->title(),
-            'description' => $this->description(),
+            'description' => $description,
             'inputSchema' => $input,
-            'outputSchema' => $this->output_schema(),
+            'outputSchema' => $output,
             'annotations' => [
                 'title' => $this->title(),
                 'readOnlyHint' => $class === self::OP_READ,

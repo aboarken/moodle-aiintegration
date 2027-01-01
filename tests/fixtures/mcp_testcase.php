@@ -176,4 +176,66 @@ abstract class mcp_testcase extends \advanced_testcase {
         global $DB;
         return array_values($DB->get_records('local_aiintegration_audit', $conditions, 'id'));
     }
+
+    /**
+     * Call a tool that changes Moodle and expect the change to be made at once.
+     *
+     * @param string $token Plaintext token.
+     * @param string $name Tool name.
+     * @param array $arguments Tool arguments.
+     * @return array The tool's own result.
+     */
+    protected function write(string $token, string $name, array $arguments = []): array {
+        $result = $this->call_tool($token, $name, $arguments);
+        $this->assertFalse($result['isError'], $name . ': ' . $result['content'][0]['text']);
+        $this->assertSame('done', $result['structuredContent']['status'], json_encode($result['structuredContent']));
+        return $result['structuredContent']['result'];
+    }
+
+    /**
+     * Call a tool that needs confirmation: preview first, then confirm.
+     *
+     * @param string $token Plaintext token.
+     * @param string $name Tool name.
+     * @param array $arguments Tool arguments.
+     * @return array [array preview, array the tool's own result]
+     */
+    protected function write_confirmed(string $token, string $name, array $arguments = []): array {
+        $confirmation = $this->preview($token, $name, $arguments);
+        $result = $this->write($token, $name, $arguments + ['confirmation_id' => $confirmation['confirmation_id']]);
+        return [$confirmation['preview'], $result];
+    }
+
+    /**
+     * Call a tool that needs confirmation and return the confirmation it asks for.
+     *
+     * @param string $token Plaintext token.
+     * @param string $name Tool name.
+     * @param array $arguments Tool arguments.
+     * @return array The confirmation member of the response.
+     */
+    protected function preview(string $token, string $name, array $arguments = []): array {
+        $result = $this->call_tool($token, $name, $arguments);
+        $this->assertFalse($result['isError'], $name . ': ' . $result['content'][0]['text']);
+        $this->assertSame('confirmation_required', $result['structuredContent']['status']);
+        $this->assertNotEmpty($result['structuredContent']['confirmation']['preview']['action']);
+        return $result['structuredContent']['confirmation'];
+    }
+
+    /**
+     * Call a tool and expect it to fail with an error code.
+     *
+     * @param string $code Expected error code.
+     * @param string $token Plaintext token.
+     * @param string $name Tool name.
+     * @param array $arguments Tool arguments.
+     * @return string The error message.
+     */
+    protected function refused(string $code, string $token, string $name, array $arguments = []): string {
+        $result = $this->call_tool($token, $name, $arguments);
+        $this->assertTrue($result['isError'], $name . ' should have failed: ' . $result['content'][0]['text']);
+        $error = json_decode($result['content'][0]['text'], true);
+        $this->assertSame($code, $error['error'], $error['message']);
+        return $error['message'];
+    }
 }

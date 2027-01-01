@@ -25,6 +25,9 @@
         "unavailablereason": "",
         "loggedinas": false,
         "endpoint": "https://moodle.example.com/local/aiintegration/mcp.php",
+        "haspending": true,
+        "pending": [{"tool": "moodle_delete_activity", "action": "Delete the page \"Old notes\".",
+            "details": [{"name": "cmid", "value": "12"}], "expires": "14 mins", "approveurl": "#", "rejecturl": "#"}],
         "hasnewtoken": true,
         "newtoken": "mai_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfG",
         "hastokens": true,
@@ -66,6 +69,27 @@
             </div>
         </div>
     {{/hasnewtoken}}
+
+    {{#haspending}}
+        <div class="alert alert-info" role="region" aria-labelledby="local_aiintegration_pending">
+            <h3 class="h5" id="local_aiintegration_pending">{{#str}}pendingactions, local_aiintegration{{/str}}</h3>
+            <p>{{#str}}pendingactions_desc, local_aiintegration{{/str}}</p>
+            {{#pending}}
+                <div class="border rounded bg-white p-3 mb-2">
+                    <p class="mb-1"><strong>{{action}}</strong></p>
+                    <dl class="mb-2">
+                        {{#details}}
+                            <dt>{{name}}</dt>
+                            <dd class="text-break">{{value}}</dd>
+                        {{/details}}
+                    </dl>
+                    <p class="text-muted mb-2"><code>{{tool}}</code> &middot; {{#str}}timeremaining, local_aiintegration, {{expires}}{{/str}}</p>
+                    <a class="btn btn-primary" href="{{approveurl}}">{{#str}}approve, local_aiintegration{{/str}}</a>
+                    <a class="btn btn-secondary" href="{{rejecturl}}">{{#str}}reject, local_aiintegration{{/str}}</a>
+                </div>
+            {{/pending}}
+        </div>
+    {{/haspending}}
 
     <h3 class="h4 mt-4">{{#str}}yourtokens, local_aiintegration{{/str}}</h3>
     {{#hastokens}}

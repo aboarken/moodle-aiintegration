@@ -204,4 +204,83 @@ class helper {
     public static function group_mode_name(int $mode): string {
         return [NOGROUPS => 'none', SEPARATEGROUPS => 'separate', VISIBLEGROUPS => 'visible'][$mode] ?? 'none';
     }
+
+    /**
+     * JSON Schema of the activity summary returned by tools that create or change activities.
+     *
+     * @return array
+     */
+    public static function activity_schema(): array {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'cmid' => ['type' => 'integer', 'description' => 'Course module id.'],
+                'type' => ['type' => 'string'],
+                'name' => ['type' => 'string'],
+                'course_id' => ['type' => 'integer'],
+                'section_number' => ['type' => 'integer'],
+                'visible' => ['type' => 'boolean', 'description' => 'False when hidden from students.'],
+                'url' => ['type' => ['string', 'null']],
+            ],
+            'required' => ['cmid', 'type', 'name', 'course_id', 'section_number', 'visible', 'url'],
+        ];
+    }
+
+    /**
+     * The activity summary, read back from Moodle.
+     *
+     * @param int $courseid Course id.
+     * @param int $cmid Course module id.
+     * @return array
+     */
+    public static function activity_entry(int $courseid, int $cmid): array {
+        $cm = get_fast_modinfo($courseid)->get_cm($cmid);
+        return [
+            'cmid' => (int) $cm->id,
+            'type' => $cm->modname,
+            'name' => self::plain_string($cm->name, $cm->context),
+            'course_id' => (int) $courseid,
+            'section_number' => (int) $cm->sectionnum,
+            'visible' => (bool) $cm->visible,
+            'url' => $cm->url ? $cm->url->out(false) : null,
+        ];
+    }
+
+    /**
+     * JSON Schema of the section summary returned by tools that create or change sections.
+     *
+     * @return array
+     */
+    public static function section_schema(): array {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'id' => ['type' => 'integer'],
+                'number' => ['type' => 'integer', 'description' => 'Position in the course, from 0.'],
+                'name' => ['type' => 'string'],
+                'visible' => ['type' => 'boolean', 'description' => 'False when hidden from students.'],
+                'course_id' => ['type' => 'integer'],
+            ],
+            'required' => ['id', 'number', 'name', 'visible', 'course_id'],
+        ];
+    }
+
+    /**
+     * The section summary, read back from Moodle.
+     *
+     * @param int $courseid Course id.
+     * @param int $number Section number.
+     * @return array
+     */
+    public static function section_entry(int $courseid, int $number): array {
+        $course = get_course($courseid);
+        $section = get_fast_modinfo($course)->get_section_info($number, MUST_EXIST);
+        return [
+            'id' => (int) $section->id,
+            'number' => (int) $section->section,
+            'name' => self::plain_string(get_section_name($course, $section), \context_course::instance($courseid)),
+            'visible' => (bool) $section->visible,
+            'course_id' => $courseid,
+        ];
+    }
 }

@@ -35,6 +35,24 @@ To give another role access, allow `local/aiintegration:use` for it in *Define r
 | Requests per minute, per token / per user | 60 / 120 | |
 | Audit retention | 180 days | |
 
+## Changes made by assistants
+
+A token or connection must have read and write access before any change is possible, and every change is checked
+against the user's Moodle permissions.
+
+- **Sensitive operations** (deleting a course, section, activity or group; enrolling and unenrolling; posting to a
+  forum) always return a preview first and only run when the assistant calls again with the confirmation it was given.
+- **Confirm every change** extends that to ordinary changes such as creating a page.
+- **Approve sensitive operations in Moodle** makes them wait until the user approves on their *AI Integrations* page.
+  Use this if you do not want to rely on the assistant showing the preview to the user honestly.
+- Uploads are limited by **Maximum uploaded file size** and **Allowed file types for uploads**.
+
+## Upgrading
+
+Toolsets added by a new version stay switched off on sites that already saved their toolset setting, so an upgrade
+never exposes new kinds of tools by itself. After upgrading, review **Enabled toolsets**. Version 0.4 adds "Creating
+and editing activities" and "Posting and messaging".
+
 ## Sign-in for AI assistants (OAuth)
 
 Hosted assistants usually cannot send a pasted token; they expect the user to sign in and approve. To allow that, tick

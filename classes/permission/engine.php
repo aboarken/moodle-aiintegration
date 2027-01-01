@@ -248,4 +248,37 @@ class engine {
         }
         return $user;
     }
+
+    /**
+     * Resolve a group in a course the current user can enter.
+     *
+     * A group that does not exist and one in a course the user cannot enter are reported identically.
+     *
+     * @param int $groupid Group id.
+     * @return array [\stdClass group, \stdClass course, \context_course context]
+     * @throws tool_exception When the group is missing or not accessible.
+     */
+    public static function require_group(int $groupid): array {
+        global $DB;
+
+        $denied = new tool_exception(
+            'group_not_accessible',
+            'Group ' . $groupid . ' does not exist or you do not have access to it.',
+            'denied'
+        );
+        $group = $groupid > 0 ? $DB->get_record('groups', ['id' => $groupid]) : false;
+        if (!$group) {
+            throw $denied;
+        }
+        try {
+            [$course, $context] = self::require_course_access((int) $group->courseid);
+        } catch (tool_exception $e) {
+            throw $denied;
+        }
+        $visible = self::visible_group_ids($course, $context);
+        if ($visible !== null && !in_array((int) $group->id, $visible, true)) {
+            throw $denied;
+        }
+        return [$group, $course, $context];
+    }
 }

@@ -44,4 +44,71 @@ class compat {
         require_once($CFG->dirroot . '/user/lib.php');
         return user_get_user_details($user, $course, $fields);
     }
+
+    /**
+     * Move an activity to a section, before another activity or to the end.
+     *
+     * @param \stdClass $course The course.
+     * @param int $cmid Course module id of the activity to move.
+     * @param int $sectionnumber Number of the target section.
+     * @param int $beforecmid Course module id to place it before, or 0 for the end of the section.
+     */
+    public static function move_module(\stdClass $course, int $cmid, int $sectionnumber, int $beforecmid): void {
+        global $CFG, $DB;
+
+        $section = $DB->get_record('course_sections', ['course' => $course->id, 'section' => $sectionnumber], '*', MUST_EXIST);
+        $actions = \core_courseformat\formatactions::cm($course);
+        if (method_exists($actions, 'move_before')) {
+            // Moodle 5.x.
+            if ($beforecmid) {
+                $actions->move_before($cmid, $beforecmid);
+            } else {
+                $actions->move_end_section($cmid, (int) $section->id);
+            }
+            return;
+        }
+        require_once($CFG->dirroot . '/course/lib.php');
+        $record = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+        $before = $beforecmid ? $DB->get_record('course_modules', ['id' => $beforecmid], '*', MUST_EXIST) : null;
+        moveto_module($record, $section, $before);
+    }
+
+    /**
+     * Delete an activity, through the recycle bin when the site uses it.
+     *
+     * @param \stdClass $course The course.
+     * @param int $cmid Course module id.
+     */
+    public static function delete_module(\stdClass $course, int $cmid): void {
+        global $CFG;
+
+        $actions = \core_courseformat\formatactions::cm($course);
+        if (method_exists($actions, 'delete')) {
+            // Moodle 5.x.
+            $actions->delete($cmid, true);
+            return;
+        }
+        require_once($CFG->dirroot . '/course/lib.php');
+        course_delete_module($cmid, true);
+    }
+
+    /**
+     * Move a section to another position in its course.
+     *
+     * @param \stdClass $course The course.
+     * @param int $from Current section number.
+     * @param int $to Target section number.
+     * @return bool Whether the section was moved.
+     */
+    public static function move_section(\stdClass $course, int $from, int $to): bool {
+        global $CFG;
+
+        $actions = \core_courseformat\formatactions::section($course);
+        if (method_exists($actions, 'move_at')) {
+            // Moodle 5.x.
+            return (bool) $actions->move_at(get_fast_modinfo($course)->get_section_info($from, MUST_EXIST), $to);
+        }
+        require_once($CFG->dirroot . '/course/lib.php');
+        return (bool) move_section_to($course, $from, $to);
+    }
 }

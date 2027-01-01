@@ -24,6 +24,7 @@
 
 use local_aiintegration\audit\logger;
 use local_aiintegration\config;
+use local_aiintegration\execution\confirmation;
 use local_aiintegration\form\token_form;
 use local_aiintegration\permission\engine;
 use local_aiintegration\registry\registry;
@@ -69,6 +70,22 @@ if ($revoke && !$loggedinas) {
     }
     manager::revoke($revoke, $USER->id);
     redirect($url, get_string('tokenrevoked', 'local_aiintegration'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
+// Approving or rejecting an operation an assistant previewed, when the site requires approval in Moodle.
+$decide = optional_param('decide', 0, PARAM_INT);
+if ($decide && !$loggedinas) {
+    require_sesskey();
+    $approve = optional_param('approve', 0, PARAM_BOOL);
+    if (!confirmation::decide($decide, $USER->id, (bool) $approve)) {
+        redirect($url, get_string('actionexpired', 'local_aiintegration'), null, \core\output\notification::NOTIFY_WARNING);
+    }
+    redirect(
+        $url,
+        get_string($approve ? 'actionapproved' : 'actionrejected', 'local_aiintegration'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 $form = null;
@@ -136,6 +153,28 @@ foreach (logger::get_recent_for_user($USER->id, 10) as $record) {
     ];
 }
 
+$pending = [];
+foreach (confirmation::get_pending($USER->id) as $record) {
+    $preview = json_decode($record->preview, true) ?: [];
+    $details = [];
+    foreach (array_diff_key($preview, ['action' => 1]) as $name => $value) {
+        $details[] = [
+            'name' => str_replace('_', ' ', $name),
+            'value' => is_scalar($value) ? (string) (is_bool($value) ? ($value ? get_string('yes') : get_string('no')) : $value)
+                : json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        ];
+    }
+    $decideurl = new moodle_url($url, ['decide' => $record->id, 'sesskey' => sesskey()]);
+    $pending[] = [
+        'tool' => $record->toolname,
+        'action' => $preview['action'] ?? $record->toolname,
+        'details' => $details,
+        'expires' => format_time($record->timeexpires - $now),
+        'approveurl' => (new moodle_url($decideurl, ['approve' => 1]))->out(false),
+        'rejecturl' => (new moodle_url($decideurl, ['approve' => 0]))->out(false),
+    ];
+}
+
 $endpoint = config::endpoint_url()->out(false);
 $context = [
     'available' => $reason === null,
@@ -144,6 +183,8 @@ $context = [
     'endpoint' => $endpoint,
     'newtoken' => $newtoken,
     'hasnewtoken' => $newtoken !== null,
+    'pending' => $pending,
+    'haspending' => !empty($pending),
     'tokens' => $tokens,
     'hastokens' => !empty($tokens),
     'activity' => $activity,
