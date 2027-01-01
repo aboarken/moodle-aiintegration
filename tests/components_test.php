@@ -199,4 +199,53 @@ final class components_test extends \advanced_testcase {
         $page = admin_get_root(true, true)->locate('local_aiintegration');
         $this->assertTrue($page === null || !$page->check_access());
     }
+
+    public function test_every_language_string_that_is_used_exists(): void {
+        global $CFG;
+
+        $root = $CFG->dirroot . '/local/aiintegration';
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+        $manager = get_string_manager();
+        $checked = 0;
+        foreach ($files as $file) {
+            $path = $file->getPathname();
+            if (
+                strpos($path, '/examples/') !== false || strpos($path, '/tests/') !== false
+                    || !preg_match('/\.(php|mustache)$/', $path)
+            ) {
+                continue;
+            }
+            $source = file_get_contents($path);
+            $used = [];
+            // Calls with a literal identifier, in PHP and in templates. Identifiers built at run time are not covered.
+            preg_match_all(
+                '/(?:get_string|new lang_string|string_exists)\(\s*\'([\w:]+)\'\s*(?:,\s*(?:\'(\w+)\'|(\$plugin)))?\s*[,)]/',
+                $source,
+                $php,
+                PREG_SET_ORDER
+            );
+            foreach ($php as $index => $match) {
+                // The settings and the forms keep the component in a variable called $plugin.
+                if (!empty($match[3])) {
+                    $php[$index][2] = 'local_aiintegration';
+                }
+            }
+            preg_match_all('/\{\{#str\}\}\s*([\w:]+)\s*(?:,\s*(\w+))?\s*(?:,|\{\{\/str\}\})/', $source, $mustache, PREG_SET_ORDER);
+            foreach (array_merge($php, $mustache) as $match) {
+                $used[] = [$match[1], !empty($match[2]) ? $match[2] : 'core'];
+            }
+            foreach ($used as [$identifier, $component]) {
+                if (in_array($component, ['plugin', 'a'], true)) {
+                    continue;
+                }
+                $component = $component === 'moodle' ? 'core' : $component;
+                $this->assertTrue(
+                    $manager->string_exists($identifier, $component),
+                    "String '$identifier' of '$component' is used in " . substr($path, strlen($root)) . ' but does not exist.'
+                );
+                $checked++;
+            }
+        }
+        $this->assertGreaterThan(150, $checked);
+    }
 }

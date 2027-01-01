@@ -1,0 +1,157 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+{{!
+    @template local_aiintegration/dashboard
+
+    Administrator dashboard: status, credentials, usage, plugin integrations and security events.
+
+    Example context (json):
+    {
+        "enabled": true, "oauth": true, "endpoint": "https://moodle.example.com/local/aiintegration/mcp.php",
+        "toolsets": "Courses and activities, Grades", "toolcount": 39, "strict": false,
+        "credentials": {"active_tokens": 4, "active_connections": 2, "expired": 7, "revoked": 1, "users": 5},
+        "day": {"calls": 12, "failed": 0, "denied": 1, "clients": 2, "users": 3},
+        "week": {"calls": 80, "failed": 2, "denied": 4, "clients": 3, "users": 5},
+        "month": {"calls": 300, "failed": 5, "denied": 9, "clients": 3, "users": 6},
+        "errorrate": 2.5, "chart": "<div>chart</div>",
+        "hastoptools": true, "toptools": [{"name": "moodle_list_my_courses", "calls": 20, "url": "#"}],
+        "hastopusers": true, "topusers": [{"name": "Tessa Teacher", "calls": 30, "url": "#"}],
+        "providers": {"addons": 3, "approved": 1, "notreviewed": 1, "needadapter": 1, "failing": 0},
+        "securitytotal": 2, "hasevents": true,
+        "events": [{"time": "1/01/27, 10:00", "what": "Authentication failed", "detail": "expired", "ip": "192.0.2.1"}],
+        "settingsurl": "#", "providersurl": "#", "tokensurl": "#", "auditurl": "#", "securityurl": "#"
+    }
+}}
+<div class="local_aiintegration_dashboard">
+    {{^enabled}}
+        <div class="alert alert-warning" role="alert">{{#str}}dashboard:disabled, local_aiintegration{{/str}}</div>
+    {{/enabled}}
+    <p>
+        <a class="btn btn-secondary" href="{{settingsurl}}">{{#str}}settings{{/str}}</a>
+        <a class="btn btn-secondary" href="{{providersurl}}">{{#str}}providers, local_aiintegration{{/str}}</a>
+        <a class="btn btn-secondary" href="{{tokensurl}}">{{#str}}tokens, local_aiintegration{{/str}}</a>
+        <a class="btn btn-secondary" href="{{auditurl}}">{{#str}}audit, local_aiintegration{{/str}}</a>
+    </p>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h5 card-title">{{#str}}dashboard:status, local_aiintegration{{/str}}</h3>
+                <dl class="mb-0">
+                    <dt>{{#str}}setting:enabled, local_aiintegration{{/str}}</dt>
+                    <dd>{{#enabled}}{{#str}}yes{{/str}}{{/enabled}}{{^enabled}}{{#str}}no{{/str}}{{/enabled}}</dd>
+                    <dt>{{#str}}setting:oauthenabled, local_aiintegration{{/str}}</dt>
+                    <dd>{{#oauth}}{{#str}}yes{{/str}}{{/oauth}}{{^oauth}}{{#str}}no{{/str}}{{/oauth}}</dd>
+                    <dt>{{#str}}setting:strictconfirm, local_aiintegration{{/str}}</dt>
+                    <dd>{{#strict}}{{#str}}yes{{/str}}{{/strict}}{{^strict}}{{#str}}no{{/str}}{{/strict}}</dd>
+                    <dt>{{#str}}dashboard:endpoint, local_aiintegration{{/str}}</dt>
+                    <dd class="text-break"><code>{{endpoint}}</code></dd>
+                    <dt>{{#str}}setting:enabledtoolsets, local_aiintegration{{/str}}</dt>
+                    <dd>{{toolsets}} ({{#str}}dashboard:toolcount, local_aiintegration, {{toolcount}}{{/str}})</dd>
+                </dl>
+            </div></div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h5 card-title">{{#str}}dashboard:credentials, local_aiintegration{{/str}}</h3>
+                <dl class="mb-0">
+                    {{#credentials}}
+                        <dt>{{#str}}dashboard:active_tokens, local_aiintegration{{/str}}</dt><dd>{{active_tokens}}</dd>
+                        <dt>{{#str}}dashboard:active_connections, local_aiintegration{{/str}}</dt><dd>{{active_connections}}</dd>
+                        <dt>{{#str}}dashboard:users, local_aiintegration{{/str}}</dt><dd>{{users}}</dd>
+                        <dt>{{#str}}dashboard:expired, local_aiintegration{{/str}}</dt><dd>{{expired}}</dd>
+                        <dt>{{#str}}dashboard:revoked, local_aiintegration{{/str}}</dt><dd>{{revoked}}</dd>
+                    {{/credentials}}
+                </dl>
+            </div></div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h5 card-title">{{#str}}dashboard:plugins, local_aiintegration{{/str}}</h3>
+                <dl class="mb-0">
+                    {{#providers}}
+                        <dt>{{#str}}dashboard:addons, local_aiintegration{{/str}}</dt><dd>{{addons}}</dd>
+                        <dt>{{#str}}dashboard:approved, local_aiintegration{{/str}}</dt><dd>{{approved}}</dd>
+                        <dt>{{#str}}dashboard:notreviewed, local_aiintegration{{/str}}</dt><dd>{{notreviewed}}</dd>
+                        <dt>{{#str}}dashboard:needadapter, local_aiintegration{{/str}}</dt><dd>{{needadapter}}</dd>
+                        <dt>{{#str}}dashboard:failing, local_aiintegration{{/str}}</dt><dd>{{failing}}</dd>
+                    {{/providers}}
+                </dl>
+            </div></div>
+        </div>
+    </div>
+
+    <h3 class="h4 mt-3">{{#str}}dashboard:usage, local_aiintegration{{/str}}</h3>
+    <div class="table-responsive">
+        <table class="table table-sm generaltable">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}dashboard:period, local_aiintegration{{/str}}</th>
+                    <th scope="col">{{#str}}dashboard:calls, local_aiintegration{{/str}}</th>
+                    <th scope="col">{{#str}}auditstatus_error, local_aiintegration{{/str}}</th>
+                    <th scope="col">{{#str}}auditstatus_denied, local_aiintegration{{/str}}</th>
+                    <th scope="col">{{#str}}dashboard:clients, local_aiintegration{{/str}}</th>
+                    <th scope="col">{{#str}}dashboard:users, local_aiintegration{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#day}}<tr><th scope="row">{{#str}}dashboard:last24h, local_aiintegration{{/str}}</th><td>{{calls}}</td><td>{{failed}}</td><td>{{denied}}</td><td>{{clients}}</td><td>{{users}}</td></tr>{{/day}}
+                {{#week}}<tr><th scope="row">{{#str}}dashboard:last7d, local_aiintegration{{/str}}</th><td>{{calls}}</td><td>{{failed}}</td><td>{{denied}}</td><td>{{clients}}</td><td>{{users}}</td></tr>{{/week}}
+                {{#month}}<tr><th scope="row">{{#str}}dashboard:last30d, local_aiintegration{{/str}}</th><td>{{calls}}</td><td>{{failed}}</td><td>{{denied}}</td><td>{{clients}}</td><td>{{users}}</td></tr>{{/month}}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted">{{#str}}dashboard:errorrate, local_aiintegration, {{errorrate}}{{/str}}</p>
+    {{{chart}}}
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <h3 class="h4">{{#str}}dashboard:toptools, local_aiintegration{{/str}}</h3>
+            {{#hastoptools}}
+                <ol>{{#toptools}}<li><a href="{{url}}"><code>{{name}}</code></a> &ndash; {{calls}}</li>{{/toptools}}</ol>
+            {{/hastoptools}}
+            {{^hastoptools}}<p class="text-muted">{{#str}}noactivity, local_aiintegration{{/str}}</p>{{/hastoptools}}
+        </div>
+        <div class="col-md-6">
+            <h3 class="h4">{{#str}}dashboard:topusers, local_aiintegration{{/str}}</h3>
+            {{#hastopusers}}
+                <ol>{{#topusers}}<li><a href="{{url}}">{{name}}</a> &ndash; {{calls}}</li>{{/topusers}}</ol>
+            {{/hastopusers}}
+            {{^hastopusers}}<p class="text-muted">{{#str}}noactivity, local_aiintegration{{/str}}</p>{{/hastopusers}}
+        </div>
+    </div>
+
+    <h3 class="h4 mt-3">{{#str}}dashboard:security, local_aiintegration, {{securitytotal}}{{/str}}</h3>
+    {{#hasevents}}
+        <div class="table-responsive">
+            <table class="table table-sm generaltable">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}time{{/str}}</th>
+                        <th scope="col">{{#str}}audit:eventtype, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}audit:errorcode, local_aiintegration{{/str}}</th>
+                        <th scope="col">{{#str}}audit:ip, local_aiintegration{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#events}}<tr><td>{{time}}</td><td>{{what}}</td><td>{{detail}}</td><td>{{ip}}</td></tr>{{/events}}
+                </tbody>
+            </table>
+        </div>
+        <p><a href="{{securityurl}}">{{#str}}dashboard:allsecurity, local_aiintegration{{/str}}</a></p>
+    {{/hasevents}}
+    {{^hasevents}}<p class="text-muted">{{#str}}dashboard:nosecurity, local_aiintegration{{/str}}</p>{{/hasevents}}
+</div>

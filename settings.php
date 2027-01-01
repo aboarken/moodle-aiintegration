@@ -26,6 +26,27 @@ defined('MOODLE_INTERNAL') || die();
 
 use local_aiintegration\config;
 
+// Oversight pages live under Reports, which exists for everyone who may see any report.
+$ADMIN->add('reports', new admin_category('local_aiintegration_reports', new lang_string('pluginname', 'local_aiintegration')));
+$ADMIN->add('local_aiintegration_reports', new admin_externalpage(
+    'local_aiintegration_dashboard',
+    new lang_string('dashboard', 'local_aiintegration'),
+    new moodle_url('/local/aiintegration/admin/dashboard.php'),
+    'local/aiintegration:manage'
+));
+$ADMIN->add('local_aiintegration_reports', new admin_externalpage(
+    'local_aiintegration_audit',
+    new lang_string('audit', 'local_aiintegration'),
+    new moodle_url('/local/aiintegration/admin/audit.php'),
+    'local/aiintegration:viewaudit'
+));
+$ADMIN->add('local_aiintegration_reports', new admin_externalpage(
+    'local_aiintegration_tokens',
+    new lang_string('tokens', 'local_aiintegration'),
+    new moodle_url('/local/aiintegration/admin/tokens.php'),
+    'local/aiintegration:managealltokens'
+));
+
 // The local plugins category only exists for users who can configure the site.
 if ($hassiteconfig) {
     $settings = new admin_settingpage(
