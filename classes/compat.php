@@ -79,18 +79,19 @@ class compat {
      *
      * @param \stdClass $course The course.
      * @param int $cmid Course module id.
+     * @param bool $async False to delete at once, bypassing the recycle bin.
      */
-    public static function delete_module(\stdClass $course, int $cmid): void {
+    public static function delete_module(\stdClass $course, int $cmid, bool $async = true): void {
         global $CFG;
 
         $actions = \core_courseformat\formatactions::cm($course);
         if (method_exists($actions, 'delete')) {
             // Moodle 5.x.
-            $actions->delete($cmid, true);
+            $actions->delete($cmid, $async);
             return;
         }
         require_once($CFG->dirroot . '/course/lib.php');
-        course_delete_module($cmid, true);
+        course_delete_module($cmid, $async);
     }
 
     /**

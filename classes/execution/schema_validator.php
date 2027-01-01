@@ -115,6 +115,13 @@ class schema_validator {
                     . implode(', ', array_keys($properties)) . '.');
             }
         }
+        if (is_array($schema['additionalProperties'] ?? null)) {
+            // Properties that are not named in the schema all follow one schema.
+            foreach (array_diff_key($value, $properties) as $name => $extra) {
+                $label = \core_text::substr(clean_param((string) $name, PARAM_TEXT), 0, 50);
+                $value[$name] = self::validate($extra, $schema['additionalProperties'], $path . '.' . $label);
+            }
+        }
         foreach ($properties as $name => $propertyschema) {
             if (array_key_exists($name, $value)) {
                 $value[$name] = self::validate($value[$name], $propertyschema, $path . '.' . $name);

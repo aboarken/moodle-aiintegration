@@ -207,6 +207,10 @@ class content {
                 'itemid' => $itemid,
                 'filepath' => '/',
                 'filename' => $file['name'],
+                // Moodle treats a file without an owner as the site's own, and trusts it accordingly.
+                'userid' => $USER->id,
+                'author' => fullname($USER),
+                'license' => $CFG->sitedefaultlicense ?? 'unknown',
             ], $file['content']);
         }
         return $itemid;

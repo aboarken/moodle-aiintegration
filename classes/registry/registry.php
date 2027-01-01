@@ -95,6 +95,20 @@ class registry {
         \local_aiintegration\tools\core\list_course_competencies::class,
         \local_aiintegration\tools\core\list_learning_plans::class,
         \local_aiintegration\tools\core\list_course_log::class,
+        \local_aiintegration\tools\core\create_lesson::class,
+        \local_aiintegration\tools\core\add_lesson_page::class,
+        \local_aiintegration\tools\core\create_feedback::class,
+        \local_aiintegration\tools\core\add_feedback_question::class,
+        \local_aiintegration\tools\core\create_database::class,
+        \local_aiintegration\tools\core\add_database_field::class,
+        \local_aiintegration\tools\core\add_database_entry::class,
+        \local_aiintegration\tools\core\create_wiki::class,
+        \local_aiintegration\tools\core\save_wiki_page::class,
+        \local_aiintegration\tools\core\create_workshop::class,
+        \local_aiintegration\tools\core\add_workshop_criteria::class,
+        \local_aiintegration\tools\core\switch_workshop_phase::class,
+        \local_aiintegration\tools\core\create_h5p::class,
+        \local_aiintegration\tools\core\create_scorm::class,
     ];
 
     /** @var string The toolset that is always available. */

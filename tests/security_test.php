@@ -52,12 +52,14 @@ final class security_test extends mcp_testcase {
 
     /** @var string[] Changes Moodle itself lets students make in a default course. */
     private const STUDENTS_MAY = ['moodle_post_forum_discussion', 'moodle_reply_forum_post', 'moodle_add_glossary_entry',
-        'moodle_send_message', 'moodle_create_course', 'moodle_run_bulk'];
+        'moodle_send_message', 'moodle_create_course', 'moodle_run_bulk', 'moodle_add_database_entry',
+        'moodle_save_wiki_page'];
 
     /** @var string[] Tables that must not change when a call is refused. */
     private const WATCHED = ['course', 'course_modules', 'course_sections', 'groups', 'groups_members', 'user_enrolments',
         'role_assignments', 'forum_discussions', 'forum_posts', 'grade_grades', 'assign_grades', 'question', 'quiz_slots',
-        'book_chapters', 'glossary_entries', 'messages', 'files', 'backup_controllers', 'local_aiintegration_job',
+        'book_chapters', 'glossary_entries', 'messages', 'lesson_pages', 'feedback_item', 'data_fields', 'data_records',
+        'wiki_pages', 'workshopform_accumulative', 'files', 'backup_controllers', 'local_aiintegration_job',
         'local_aiintegration_confirm', 'task_adhoc'];
 
     /** @var \stdClass The victim course. */
@@ -80,6 +82,9 @@ final class security_test extends mcp_testcase {
         parent::setUp();
         $CFG->messaging = 1;
         set_config('enabledtoolsets', implode(',', registry::OPTIONAL_TOOLSETS), 'local_aiintegration');
+        // The sweeps make more calls per minute than a real assistant is allowed.
+        set_config('ratelimittoken', 1000, 'local_aiintegration');
+        set_config('ratelimituser', 1000, 'local_aiintegration');
         $generator = $this->getDataGenerator();
 
         [$teacher, $this->course] = $this->create_teacher(['fullname' => 'Victim course', 'enablecompletion' => 1]);
@@ -99,7 +104,9 @@ final class security_test extends mcp_testcase {
         $id = (int) $this->course->id;
         $this->setAdminUser();
         $modules = [];
-        foreach (['page', 'assign', 'forum', 'quiz', 'book', 'glossary', 'folder'] as $type) {
+        $types = ['page', 'assign', 'forum', 'quiz', 'book', 'glossary', 'folder', 'lesson', 'feedback', 'data', 'wiki',
+            'workshop'];
+        foreach ($types as $type) {
             $modules[$type] = $generator->create_module($type, ['course' => $id, 'name' => 'Victim ' . $type]);
         }
         $group = $generator->create_group(['courseid' => $id]);
@@ -115,6 +122,11 @@ final class security_test extends mcp_testcase {
             'book_cmid' => (int) $modules['book']->cmid,
             'glossary_cmid' => (int) $modules['glossary']->cmid,
             'assign_cmid' => (int) $modules['assign']->cmid,
+            'lesson_cmid' => (int) $modules['lesson']->cmid,
+            'feedback_cmid' => (int) $modules['feedback']->cmid,
+            'database_cmid' => (int) $modules['data']->cmid,
+            'wiki_cmid' => (int) $modules['wiki']->cmid,
+            'workshop_cmid' => (int) $modules['workshop']->cmid,
             'folder_cmid' => (int) $modules['folder']->cmid,
             'user_id' => (int) $classmate->id,
             'group_id' => (int) $group->id,
@@ -154,6 +166,8 @@ final class security_test extends mcp_testcase {
                 $arguments[$property] = match ($property) {
                     'grade' => 1,
                     'options' => ['One', 'Two'],
+                    'criteria' => [['description' => 'Attack']],
+                    'values' => ['Attack' => 'Attack'],
                     'url' => 'https://example.com/',
                     'file' => ['name' => 'a.txt', 'content_base64' => base64_encode('a')],
                     'files' => [['name' => 'a.txt', 'content_base64' => base64_encode('a')]],

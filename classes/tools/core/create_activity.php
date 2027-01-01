@@ -45,7 +45,7 @@ abstract class create_activity extends write_tool {
 
     #[\Override]
     public function name(): string {
-        $names = ['resource' => 'file', 'assign' => 'assignment'];
+        $names = ['resource' => 'file', 'assign' => 'assignment', 'data' => 'database', 'h5pactivity' => 'h5p'];
         $type = $this->handler()->type();
         return 'moodle_create_' . ($names[$type] ?? $type);
     }
@@ -177,6 +177,13 @@ abstract class create_activity extends write_tool {
                 $before($info);
             }
             $created = add_moduleinfo($info, $course);
+            try {
+                $handler->after_create((int) $created->coursemodule, $info);
+            } catch (tool_exception $e) {
+                // Not usable after all: take it away again rather than leave a broken activity behind.
+                \local_aiintegration\compat::delete_module($course, (int) $created->coursemodule, false);
+                throw $e;
+            }
             // Read the result back from Moodle, so that success means the item really exists.
             $activity = helper::activity_entry((int) $course->id, (int) $created->coursemodule);
             return (new tool_result(['activity' => $activity]))

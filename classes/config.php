@@ -48,6 +48,8 @@ class config {
         'strictconfirm' => 0,
         'maxuploadbytes' => 524288,
         'allowedfileextensions' => 'pdf,txt,md,csv,rtf,docx,xlsx,pptx,odt,ods,odp,png,jpg,jpeg,gif',
+        'allowpackageurl' => 0,
+        'maxpackagebytes' => 20971520,
         'tokenretention' => 30,
         'auditenabled' => 1,
         'auditretention' => 180,

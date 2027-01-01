@@ -126,6 +126,19 @@ abstract class handler {
     }
 
     /**
+     * Check a newly created activity, for types that can only be validated once they exist.
+     *
+     * When this throws, the activity is deleted again and the error is reported, so that a reported success always
+     * means a working activity.
+     *
+     * @param int $cmid Course module id of the new activity.
+     * @param \stdClass $info The module data it was created from.
+     * @throws \local_aiintegration\execution\tool_exception When the activity is not usable.
+     */
+    public function after_create(int $cmid, \stdClass $info): void {
+    }
+
+    /**
      * Restore the display options a resource-like module keeps in one serialised column.
      *
      * @param \stdClass $info The module data loaded from the database.

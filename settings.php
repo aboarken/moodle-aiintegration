@@ -145,6 +145,8 @@ if ($hassiteconfig) {
         $text('bulkbatchsize');
         $text('maxuploadbytes');
         $text('allowedfileextensions', PARAM_TEXT);
+        $checkbox('allowpackageurl');
+        $text('maxpackagebytes');
 
         // Sign-in through OAuth.
         $settings->add(new admin_setting_heading(

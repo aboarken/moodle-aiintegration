@@ -47,7 +47,7 @@ final class registry_test extends mcp_testcase {
 
     public function test_every_tool_is_well_defined(): void {
         $tools = registry::all();
-        $this->assertCount(66, $tools);
+        $this->assertCount(80, $tools);
         // What a new site exposes before an administrator switches on more toolsets.
         $default = array_merge([registry::TOOLSET_CORE], explode(',', \local_aiintegration\config::DEFAULTS['enabledtoolsets']));
         $enabled = array_filter($tools, fn($tool) => in_array($tool->toolset(), $default, true));
@@ -55,7 +55,7 @@ final class registry_test extends mcp_testcase {
         $toolsets = array_merge([registry::TOOLSET_CORE], registry::OPTIONAL_TOOLSETS);
         foreach ($tools as $name => $tool) {
             $this->assertSame($name, $tool->name());
-            $this->assertMatchesRegularExpression('/^moodle_[a-z]+(_[a-z]+)+$/', $name);
+            $this->assertMatchesRegularExpression('/^moodle_[a-z]+(_[a-z0-9]+)+$/', $name);
             $this->assertContains($tool->toolset(), $toolsets, $name);
             $this->assertSame('object', $tool->input_schema()['type'], $name);
             $this->assertFalse($tool->input_schema()['additionalProperties'], "$name must reject unknown arguments.");
