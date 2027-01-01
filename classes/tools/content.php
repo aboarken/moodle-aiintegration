@@ -171,14 +171,36 @@ class content {
                 throw new tool_exception('invalid_file', $name . ' is too large: ' . strlen($data) . ' bytes. The limit is '
                     . $limit . ' bytes.');
             }
-            $detected = (new \finfo(FILEINFO_MIME_TYPE))->buffer($data) ?: '';
-            if (in_array($detected, self::FORBIDDEN_TYPES, true)) {
+            if (self::looks_like_program($data)) {
                 throw new tool_exception('invalid_file', 'The content of ' . $name . ' looks like a program or script and '
                     . 'is not accepted.');
             }
             $clean[] = ['name' => $name, 'content' => $data, 'size' => strlen($data)];
         }
         return $clean;
+    }
+
+    /**
+     * Whether content is a program or script, whatever its file name says.
+     *
+     * @param string $data The content.
+     * @return bool
+     */
+    public static function looks_like_program(string $data): bool {
+        $detected = (new \finfo(FILEINFO_MIME_TYPE))->buffer($data) ?: '';
+        return in_array($detected, self::FORBIDDEN_TYPES, true);
+    }
+
+    /**
+     * The file extensions an AI assistant may upload, in lower case.
+     *
+     * @return string[]
+     */
+    public static function allowed_extensions(): array {
+        return array_values(array_filter(array_map('trim', explode(
+            ',',
+            strtolower((string) config::get('allowedfileextensions'))
+        ))));
     }
 
     /**

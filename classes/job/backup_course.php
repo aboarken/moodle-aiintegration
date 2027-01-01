@@ -80,6 +80,7 @@ class backup_course {
         $private = $file->get_component() === 'user';
         return [
             'course_id' => (int) $course->id,
+            'file_id' => (int) $file->get_id(),
             'file_name' => $file->get_filename(),
             'file_size' => (int) $file->get_filesize(),
             'area' => $private ? 'private' : 'course',

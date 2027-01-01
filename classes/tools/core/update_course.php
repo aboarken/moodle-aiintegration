@@ -86,6 +86,8 @@ class update_course extends write_tool {
                     'description' => 'ISO 8601, or null for no end date.'],
                 'category_id' => ['type' => 'integer', 'minimum' => 1,
                     'description' => 'Id of the category to move the course to.'],
+                'format' => ['type' => 'string', 'enum' => ['topics', 'weeks'],
+                    'description' => 'Course format: topics (custom sections) or weeks (one section per week).'],
             ],
             'required' => ['course_id'],
             'additionalProperties' => false,
@@ -130,6 +132,16 @@ class update_course extends write_tool {
             $data['summary'] = content::to_html($arguments['summary'], $arguments['summary_format']);
             $data['summaryformat'] = FORMAT_HTML;
             $changes['summary'] = '[' . \core_text::strlen($arguments['summary']) . ' characters]';
+        }
+        if (isset($arguments['format']) && $arguments['format'] !== $course->format) {
+            if (
+                !get_config('format_' . $arguments['format'], 'version')
+                    || (class_exists('\core\plugininfo\format')
+                        && !\core\plugininfo\format::get_enabled_plugin($arguments['format']))
+            ) {
+                throw new tool_exception('invalid_arguments', 'Invalid arguments: this course format is not enabled on the site.');
+            }
+            $data['format'] = $changes['format'] = $arguments['format'];
         }
         if (isset($arguments['visible']) && (bool) $arguments['visible'] !== (bool) $course->visible) {
             $data['visible'] = (int) $arguments['visible'];

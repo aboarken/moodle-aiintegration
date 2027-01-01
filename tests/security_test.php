@@ -48,17 +48,20 @@ final class security_test extends mcp_testcase {
     private const NO_COURSE_TARGET = ['moodle_get_current_user', 'moodle_list_my_courses', 'moodle_search_courses',
         'moodle_list_categories', 'moodle_search_users', 'moodle_list_calendar_events', 'moodle_list_learning_plans',
         'moodle_get_job_status', 'moodle_create_course', 'moodle_run_bulk', 'moodle_send_message',
-        'moodle_get_courses_report'];
+        'moodle_get_courses_report', 'moodle_create_calendar_event', 'moodle_create_user', 'moodle_update_user',
+        'moodle_restore_course'];
 
     /** @var string[] Changes Moodle itself lets students make in a default course. */
     private const STUDENTS_MAY = ['moodle_post_forum_discussion', 'moodle_reply_forum_post', 'moodle_add_glossary_entry',
         'moodle_send_message', 'moodle_create_course', 'moodle_run_bulk', 'moodle_add_database_entry',
-        'moodle_save_wiki_page'];
+        'moodle_save_wiki_page', 'moodle_create_calendar_event'];
 
     /** @var string[] Tables that must not change when a call is refused. */
     private const WATCHED = ['course', 'course_modules', 'course_sections', 'groups', 'groups_members', 'user_enrolments',
         'role_assignments', 'forum_discussions', 'forum_posts', 'grade_grades', 'assign_grades', 'question', 'quiz_slots',
-        'book_chapters', 'glossary_entries', 'messages', 'lesson_pages', 'feedback_item', 'data_fields', 'data_records',
+        'book_chapters', 'glossary_entries', 'messages', 'groupings', 'groupings_groups', 'event', 'enrol', 'badge_issued',
+        'badge_manual_award', 'grade_items', 'grade_categories', 'competency_coursecomp', 'user', 'lesson_pages', 'feedback_item',
+        'data_fields', 'data_records',
         'wiki_pages', 'workshopform_accumulative', 'files', 'backup_controllers', 'local_aiintegration_job',
         'local_aiintegration_confirm', 'task_adhoc'];
 
@@ -134,6 +137,16 @@ final class security_test extends mcp_testcase {
             'post_id' => (int) $discussion->firstpost,
             'grade_item_id' => (int) $item->id,
             'section_number' => 1,
+            'grouping_id' => (int) $generator->create_grouping(['courseid' => $id])->id,
+            'event_id' => (int) $generator->create_event(['eventtype' => 'course', 'courseid' => $id])->id,
+            'method_id' => (int) $DB->get_field('enrol', 'id', ['courseid' => $id, 'enrol' => 'manual']),
+            'badge_id' => (int) $DB->insert_record('badge', (object) ['name' => 'Victim badge', 'description' => '',
+                'timecreated' => time(),
+                'timemodified' => time(), 'usercreated' => 2, 'usermodified' => 2, 'issuername' => 'x',
+                'issuerurl' => 'https://x.invalid',
+                'type' => 2, 'courseid' => $id, 'status' => 1, 'messagesubject' => 'x', 'message' => 'x']),
+            'backup_job_id' => 99999999,
+            'competency_id' => 99999999,
             'category_id' => (int) $this->course->category,
         ];
         $this->setUser(null);
@@ -165,6 +178,9 @@ final class security_test extends mcp_testcase {
             } else {
                 $arguments[$property] = match ($property) {
                     'grade' => 1,
+                    'enabled' => false,
+                    'position' => 1,
+                    'start' => '2030-01-01T00:00:00Z',
                     'options' => ['One', 'Two'],
                     'criteria' => [['description' => 'Attack']],
                     'values' => ['Attack' => 'Attack'],
@@ -227,7 +243,8 @@ final class security_test extends mcp_testcase {
 
     public function test_no_tool_reaches_into_a_course_the_user_is_not_in(): void {
         $denials = ['course_not_accessible', 'activity_not_accessible', 'discussion_not_accessible', 'post_not_accessible',
-            'group_not_accessible', 'category_not_accessible'];
+            'group_not_accessible', 'category_not_accessible', 'grouping_not_accessible', 'event_not_accessible',
+            'method_not_accessible', 'badge_not_accessible'];
         $checked = 0;
         foreach (registry::all() as $name => $tool) {
             if (in_array($name, self::NO_COURSE_TARGET, true)) {

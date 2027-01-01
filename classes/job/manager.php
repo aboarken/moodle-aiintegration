@@ -30,7 +30,7 @@ class manager {
     public const TABLE = 'local_aiintegration_job';
 
     /** @var string[] Job type name => class. */
-    private const TYPES = ['backup_course' => backup_course::class];
+    private const TYPES = ['backup_course' => backup_course::class, 'restore_course' => restore_course::class];
 
     /**
      * Queue a job.

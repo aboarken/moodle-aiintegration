@@ -109,6 +109,31 @@ class registry {
         \local_aiintegration\tools\core\switch_workshop_phase::class,
         \local_aiintegration\tools\core\create_h5p::class,
         \local_aiintegration\tools\core\create_scorm::class,
+        \local_aiintegration\tools\core\create_grouping::class,
+        \local_aiintegration\tools\core\set_grouping_groups::class,
+        \local_aiintegration\tools\core\delete_grouping::class,
+        \local_aiintegration\tools\core\create_calendar_event::class,
+        \local_aiintegration\tools\core\update_calendar_event::class,
+        \local_aiintegration\tools\core\delete_calendar_event::class,
+        \local_aiintegration\tools\core\list_enrolment_methods::class,
+        \local_aiintegration\tools\core\set_enrolment_method_status::class,
+        \local_aiintegration\tools\core\add_self_enrolment::class,
+        \local_aiintegration\tools\core\list_badges::class,
+        \local_aiintegration\tools\core\award_badge::class,
+        \local_aiintegration\tools\core\create_grade_category::class,
+        \local_aiintegration\tools\core\create_grade_item::class,
+        \local_aiintegration\tools\core\restore_course::class,
+        \local_aiintegration\tools\core\add_course_competency::class,
+        \local_aiintegration\tools\core\remove_course_competency::class,
+        \local_aiintegration\tools\core\rate_course_competency::class,
+        \local_aiintegration\tools\core\create_imscp::class,
+        \local_aiintegration\tools\core\remove_quiz_question::class,
+        \local_aiintegration\tools\core\allocate_workshop_reviews::class,
+        \local_aiintegration\tools\core\calculate_workshop_grades::class,
+        \local_aiintegration\tools\core\create_user::class,
+        \local_aiintegration\tools\core\update_user::class,
+        \local_aiintegration\tools\core\assign_role::class,
+        \local_aiintegration\tools\core\unassign_role::class,
     ];
 
     /** @var string The toolset that is always available. */
@@ -116,7 +141,8 @@ class registry {
 
     /** @var string[] Toolsets an administrator can switch on and off, and a user can limit a token to. */
     public const OPTIONAL_TOOLSETS = ['courses', 'content', 'users', 'communication', 'grades', 'calendar', 'completion',
-        'bulk', 'assessment', 'moreactivities', 'backup', 'competencies', 'reports'];
+        'bulk', 'assessment', 'moreactivities', 'backup', 'competencies', 'reports', 'courseadmin',
+        'useradmin'];
 
     /** @var tool[]|null Extra tools registered for tests. */
     private static ?array $testtools = null;

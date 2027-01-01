@@ -45,12 +45,13 @@ class resource extends handler {
 
     #[\Override]
     public function settings_schema(): array {
-        return ['file' => content::file_schema()];
-    }
-
-    #[\Override]
-    public function required_settings(): array {
-        return ['file'];
+        return [
+            'file' => content::file_schema(),
+            'file_url' => ['type' => 'string', 'maxLength' => 2000,
+                'description' => 'Instead of file: an https link to the file, which the Moodle server downloads without '
+                    . 'signing in. Only available when the site administrator has allowed fetching from links; the file '
+                    . 'type must be one the site allows.'],
+        ];
     }
 
     #[\Override]
@@ -69,8 +70,20 @@ class resource extends handler {
 
     #[\Override]
     public function prepare(array $settings, bool $creating, \context $context): array {
-        if (!array_key_exists('file', $settings)) {
+        if (!array_key_exists('file', $settings) && !array_key_exists('file_url', $settings)) {
+            if ($creating) {
+                throw new tool_exception('invalid_arguments', 'Invalid arguments: give file or file_url.');
+            }
             return [[], null];
+        }
+        if (isset($settings['file']) && isset($settings['file_url'])) {
+            throw new tool_exception('invalid_arguments', 'Invalid arguments: give file or file_url, not both.');
+        }
+        if (isset($settings['file_url'])) {
+            $link = \local_aiintegration\tools\packages::check_url($settings['file_url'], content::allowed_extensions());
+            return [[], function (\stdClass $data) use ($link) {
+                $data->files = \local_aiintegration\tools\packages::to_draft($link);
+            }];
         }
         $files = content::validate_files([$settings['file']], $context);
         return [[], function (\stdClass $data) use ($files) {
@@ -80,6 +93,7 @@ class resource extends handler {
 
     #[\Override]
     public function describe(array $settings): array {
-        return isset($settings['file']) ? ['file' => $settings['file']['name']] : [];
+        return isset($settings['file']) ? ['file' => $settings['file']['name']]
+            : (isset($settings['file_url']) ? ['file_from' => $settings['file_url']] : []);
     }
 }

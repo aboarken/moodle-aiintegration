@@ -45,9 +45,10 @@ class add_quiz_question extends write_tool {
 
     #[\Override]
     public function description(): string {
-        return 'Creates one question and adds it to the end of a quiz. Four kinds are supported: multichoice (give '
+        return 'Creates one question and adds it to the end of a quiz. Five kinds are supported: multichoice (give '
             . '"choices", marking which are correct; one correct choice makes a single-answer question, several make a '
-            . 'multiple-answer one), truefalse (give "correct_answer"), shortanswer (give "accepted_answers") and essay '
+            . 'multiple-answer one), truefalse (give "correct_answer"), shortanswer (give "accepted_answers"), '
+            . 'numerical (give "correct_number" and optionally "tolerance") and essay '
             . '(marked by the teacher). The question is stored in the quiz\'s own question bank. Questions cannot be '
             . 'added once students have attempted the quiz. Other question types, editing and removing questions are '
             . 'done in Moodle. Requires permission to edit the quiz.';
@@ -74,7 +75,7 @@ class add_quiz_question extends write_tool {
             'type' => 'object',
             'properties' => [
                 'quiz_cmid' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Course module id of the quiz.'],
-                'type' => ['type' => 'string', 'enum' => ['multichoice', 'truefalse', 'shortanswer', 'essay']],
+                'type' => ['type' => 'string', 'enum' => ['multichoice', 'truefalse', 'shortanswer', 'numerical', 'essay']],
                 'name' => ['type' => 'string', 'maxLength' => 255,
                     'description' => 'Short name for the question bank. Defaults to the start of the question.'],
             ] + content::text_arguments('question', 'The question as the student sees it.') + [
@@ -99,6 +100,9 @@ class add_quiz_question extends write_tool {
                 'accepted_answers' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 10,
                     'items' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
                     'description' => 'For shortanswer: the answers that are marked correct. Case is ignored; * is a wildcard.'],
+                'correct_number' => ['type' => 'number', 'description' => 'For numerical: the correct answer.'],
+                'tolerance' => ['type' => 'number', 'minimum' => 0, 'default' => 0,
+                    'description' => 'For numerical: how far from the correct answer still counts as correct.'],
                 'general_feedback' => ['type' => 'string', 'maxLength' => 5000,
                     'description' => 'Plain text shown to every student after answering.'],
             ],
@@ -202,6 +206,16 @@ class add_quiz_question extends write_tool {
                 $form['feedback'][] = $html('');
             }
             $summary = array_map(fn($answer) => 'Accepted: ' . $answer, $answers);
+        } else if ($type === 'numerical') {
+            if (!isset($arguments['correct_number'])) {
+                throw new tool_exception('invalid_arguments', 'Invalid arguments: a numerical question needs "correct_number".');
+            }
+            // One correct answer with a tolerance, and no units.
+            $form += ['noanswers' => 1, 'answer' => [(string) (float) $arguments['correct_number']], 'fraction' => ['1.0'],
+                'tolerance' => [(float) $arguments['tolerance']], 'feedback' => [$html('')], 'unitrole' => '3',
+                'unitpenalty' => 0.1, 'unitgradingtypes' => '1', 'unitsleft' => '0', 'nounits' => 1, 'multiplier' => ['1.0']];
+            $summary[] = 'Correct answer: ' . (float) $arguments['correct_number']
+                . ($arguments['tolerance'] > 0 ? ' (within ' . (float) $arguments['tolerance'] . ')' : '');
         } else {
             $form += ['responseformat' => 'editor', 'responserequired' => 1, 'responsefieldlines' => 15, 'attachments' => 0,
                 'attachmentsrequired' => 0, 'maxbytes' => 0, 'filetypeslist' => '', 'graderinfo' => $html(''),

@@ -130,4 +130,41 @@ class compat {
         }
         return question_make_default_categories([$context]);
     }
+
+    /**
+     * Record that a user was awarded a badge by hand.
+     *
+     * @param int $recipientid Who receives it.
+     * @param int $issuerid Who awards it.
+     * @param int $roleid The role in which the issuer awards it.
+     * @param int $badgeid The badge.
+     * @return bool False when it was recorded before.
+     */
+    public static function badge_manual_award(int $recipientid, int $issuerid, int $roleid, int $badgeid): bool {
+        global $CFG;
+
+        if (class_exists('\\core_badges\\award_manager')) {
+            // Moodle 5.x.
+            return \core_badges\award_manager::process_manual_award($recipientid, $issuerid, $roleid, $badgeid);
+        }
+        require_once($CFG->dirroot . '/badges/lib/awardlib.php');
+        return process_manual_award($recipientid, $issuerid, $roleid, $badgeid);
+    }
+
+    /**
+     * Update fields of a user account, validating them as Moodle's own pages do.
+     *
+     * @param \stdClass $user The id and the fields to change.
+     */
+    public static function update_user(\stdClass $user): void {
+        global $CFG;
+
+        if (method_exists('\\core\\user', 'update_user')) {
+            // Moodle 5.3.
+            \core\user::update_user($user, false, true);
+            return;
+        }
+        require_once($CFG->dirroot . '/user/lib.php');
+        user_update_user($user, false, true);
+    }
 }
