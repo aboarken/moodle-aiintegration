@@ -47,8 +47,11 @@ final class registry_test extends mcp_testcase {
 
     public function test_every_tool_is_well_defined(): void {
         $tools = registry::all();
-        $this->assertCount(53, $tools);
-        $this->assertLessThanOrEqual(60, count($tools), "Keep the tool list small enough for AI clients.");
+        $this->assertCount(62, $tools);
+        // What a new site exposes before an administrator switches on more toolsets.
+        $default = array_merge([registry::TOOLSET_CORE], explode(',', \local_aiintegration\config::DEFAULTS['enabledtoolsets']));
+        $enabled = array_filter($tools, fn($tool) => in_array($tool->toolset(), $default, true));
+        $this->assertLessThanOrEqual(50, count($enabled), "Keep the default tool list small enough for AI clients.");
         $toolsets = array_merge([registry::TOOLSET_CORE], registry::OPTIONAL_TOOLSETS);
         foreach ($tools as $name => $tool) {
             $this->assertSame($name, $tool->name());

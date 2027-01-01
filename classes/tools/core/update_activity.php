@@ -100,7 +100,7 @@ class update_activity extends write_tool {
         $before = null;
         $name = null;
         if ($settings || isset($arguments['description'])) {
-            if (!$handler) {
+            if (!$handler || !$handler->supports_update()) {
                 throw new tool_exception('settings_not_supported', 'The description and the type-specific settings of "'
                     . $cm->modname . '" activities cannot be changed through this tool. Only name and visibility can.');
             }

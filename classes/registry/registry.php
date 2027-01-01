@@ -82,6 +82,15 @@ class registry {
         \local_aiintegration\tools\core\send_message::class,
         \local_aiintegration\tools\core\list_course_files::class,
         \local_aiintegration\tools\core\get_file_text::class,
+        \local_aiintegration\tools\core\create_quiz::class,
+        \local_aiintegration\tools\core\add_quiz_question::class,
+        \local_aiintegration\tools\core\list_quiz_questions::class,
+        \local_aiintegration\tools\core\list_quiz_attempts::class,
+        \local_aiintegration\tools\core\create_book::class,
+        \local_aiintegration\tools\core\add_book_chapter::class,
+        \local_aiintegration\tools\core\create_choice::class,
+        \local_aiintegration\tools\core\create_glossary::class,
+        \local_aiintegration\tools\core\add_glossary_entry::class,
     ];
 
     /** @var string The toolset that is always available. */

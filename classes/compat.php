@@ -112,4 +112,21 @@ class compat {
         require_once($CFG->dirroot . '/course/lib.php');
         return (bool) move_section_to($course, $from, $to);
     }
+
+    /**
+     * The default question category of a quiz, created if the quiz does not have one yet.
+     *
+     * @param \context_module $context Context of the quiz.
+     * @return \stdClass The category record.
+     */
+    public static function quiz_question_category(\context_module $context): \stdClass {
+        global $CFG;
+        require_once($CFG->libdir . '/questionlib.php');
+
+        if ((new \ReflectionFunction('question_get_default_category'))->getNumberOfParameters() > 1) {
+            // Moodle 5.x.
+            return question_get_default_category($context->id, true);
+        }
+        return question_make_default_categories([$context]);
+    }
 }

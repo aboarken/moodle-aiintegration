@@ -65,7 +65,7 @@ abstract class create_activity extends write_tool {
 
     #[\Override]
     public function toolset(): string {
-        return 'content';
+        return $this->handler()->toolset();
     }
 
     #[\Override]

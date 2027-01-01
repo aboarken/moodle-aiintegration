@@ -74,6 +74,27 @@ abstract class handler {
     }
 
     /**
+     * The toolset the tool that creates this activity type belongs to.
+     *
+     * @return string
+     */
+    public function toolset(): string {
+        return 'content';
+    }
+
+    /**
+     * Whether the description and the type-specific settings of existing activities can be changed.
+     *
+     * Moodle's module update expects the complete settings form of the type. Types for which this plugin does
+     * not reproduce that form faithfully can be created, renamed, shown, hidden, moved and deleted, but not edited.
+     *
+     * @return bool
+     */
+    public function supports_update(): bool {
+        return true;
+    }
+
+    /**
      * Validate the settings and work out the module data they translate to. Must not change anything.
      *
      * @param array $settings The settings given by the caller; only those present are to be applied.

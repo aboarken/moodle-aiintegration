@@ -31,7 +31,9 @@ class handlers {
      */
     public static function all(): array {
         $handlers = [];
-        foreach ([new page(), new url(), new label(), new resource(), new folder(), new assign(), new forum()] as $handler) {
+        $all = [new page(), new url(), new label(), new resource(), new folder(), new assign(), new forum(), new quiz(),
+            new book(), new choice(), new glossary()];
+        foreach ($all as $handler) {
             $handlers[$handler->type()] = $handler;
         }
         return $handlers;
