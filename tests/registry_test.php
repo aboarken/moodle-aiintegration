@@ -47,7 +47,7 @@ final class registry_test extends mcp_testcase {
 
     public function test_every_tool_is_well_defined(): void {
         $tools = registry::all();
-        $this->assertCount(43, $tools);
+        $this->assertCount(53, $tools);
         $this->assertLessThanOrEqual(60, count($tools), "Keep the tool list small enough for AI clients.");
         $toolsets = array_merge([registry::TOOLSET_CORE], registry::OPTIONAL_TOOLSETS);
         foreach ($tools as $name => $tool) {

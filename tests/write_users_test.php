@@ -73,33 +73,33 @@ final class write_users_test extends mcp_testcase {
         [$learner] = $this->create_teacher();
         $generator->enrol_user($learner->id, $this->id, 'student');
         [, $this->learner] = $this->create_token($learner, manager::SCOPE_WRITE);
-        $this->outsider = $generator->create_user(['firstname' => 'Olivia', 'lastname' => 'Outsider',
-            'email' => 'olivia@example.com']);
+        $this->outsider = $generator->create_user(['firstname' => 'Zsofia', 'lastname' => 'Outsider',
+            'email' => 'zsofia@example.com']);
     }
 
     public function test_search_users(): void {
         $generator = $this->getDataGenerator();
-        $enrolled = $generator->create_and_enrol($this->course, 'student', ['firstname' => 'Oliver', 'lastname' => 'Inside']);
-        $generator->create_user(['firstname' => 'Olga', 'lastname' => 'Gone', 'suspended' => 1]);
+        $enrolled = $generator->create_and_enrol($this->course, 'student', ['firstname' => 'Zsolt', 'lastname' => 'Inside']);
+        $generator->create_user(['firstname' => 'Zsuzsa', 'lastname' => 'Gone', 'suspended' => 1]);
 
-        $data = $this->call_tool($this->teacher, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'oli']);
+        $data = $this->call_tool($this->teacher, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'zs']);
         $users = array_column($data['structuredContent']['users'], null, 'full_name');
-        $this->assertSame(['Oliver Inside', 'Olivia Outsider'], array_keys($users));
-        $this->assertTrue($users['Oliver Inside']['enrolled']);
-        $this->assertFalse($users['Olivia Outsider']['enrolled']);
-        $this->assertSame((int) $this->outsider->id, $users['Olivia Outsider']['id']);
-        $this->assertSame('olivia@example.com', $users['Olivia Outsider']['email']);
+        $this->assertSame(['Zsolt Inside', 'Zsofia Outsider'], array_keys($users));
+        $this->assertTrue($users['Zsolt Inside']['enrolled']);
+        $this->assertFalse($users['Zsofia Outsider']['enrolled']);
+        $this->assertSame((int) $this->outsider->id, $users['Zsofia Outsider']['id']);
+        $this->assertSame('zsofia@example.com', $users['Zsofia Outsider']['email']);
         $this->assertFalse($data['structuredContent']['more']);
 
         // Searching by email works for those who may see email addresses.
-        $data = $this->call_tool($this->teacher, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'olivia@exam']);
+        $data = $this->call_tool($this->teacher, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'zsofia@exam']);
         $this->assertCount(1, $data['structuredContent']['users']);
-        $data = $this->call_tool($this->teacher, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'ol', 'limit' => 1]);
+        $data = $this->call_tool($this->teacher, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'zs', 'limit' => 1]);
         $this->assertCount(1, $data['structuredContent']['users']);
         $this->assertTrue($data['structuredContent']['more']);
 
         // Students cannot search the user list.
-        $this->refused('permission_denied', $this->learner, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'oli']);
+        $this->refused('permission_denied', $this->learner, 'moodle_search_users', ['course_id' => $this->id, 'query' => 'zs']);
         $this->assertNotNull($enrolled);
     }
 
@@ -113,7 +113,7 @@ final class write_users_test extends mcp_testcase {
         // Enrolling is sensitive: preview first.
         $confirmation = $this->preview($this->teacher, 'moodle_enrol_user', $arguments);
         $this->assertFalse(is_enrolled($context, $userid));
-        $this->assertStringContainsString('Olivia Outsider', $confirmation['preview']['action']);
+        $this->assertStringContainsString('Zsofia Outsider', $confirmation['preview']['action']);
         $result = $this->write(
             $this->teacher,
             'moodle_enrol_user',

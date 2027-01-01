@@ -72,6 +72,16 @@ class registry {
         \local_aiintegration\tools\core\get_courses_report::class,
         \local_aiintegration\tools\core\backup_course::class,
         \local_aiintegration\tools\core\get_job_status::class,
+        \local_aiintegration\tools\core\update_grade::class,
+        \local_aiintegration\tools\core\list_assignment_submissions::class,
+        \local_aiintegration\tools\core\get_assignment_submission::class,
+        \local_aiintegration\tools\core\grade_assignment_submission::class,
+        \local_aiintegration\tools\core\list_forum_discussions::class,
+        \local_aiintegration\tools\core\get_forum_discussion::class,
+        \local_aiintegration\tools\core\reply_forum_post::class,
+        \local_aiintegration\tools\core\send_message::class,
+        \local_aiintegration\tools\core\list_course_files::class,
+        \local_aiintegration\tools\core\get_file_text::class,
     ];
 
     /** @var string The toolset that is always available. */
