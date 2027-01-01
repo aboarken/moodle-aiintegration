@@ -15,7 +15,7 @@
 - Quiz: numerical questions; remove a question.
 - IMS content packages; File resources fetched from a link (when the administrator allows fetching from links).
 - Course format (topics or weeks) can be set when updating a course.
-- A `Release` workflow publishes the installable ZIP for each version tag.
+- A `Release` workflow publishes the installable ZIP automatically when `main` carries a new version.
 
 ## 0.8.0 (beta)
 

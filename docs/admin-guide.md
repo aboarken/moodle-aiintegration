@@ -89,9 +89,10 @@ Moodle** together with it.
 
 ## Releases
 
-Each release is published on the repository's Releases page with the installable ZIP and its SHA-256 checksum. The
-`Release` workflow (`.github/workflows/release.yml`) builds them from a tag such as `v0.9.0`, after checking that the
-tag matches `version.php`; the release notes come from `CHANGES.md`.
+Releases are published automatically on the repository's Releases page, each with the installable ZIP and its SHA-256
+checksum. The `Release` workflow (`.github/workflows/release.yml`) runs on every push to `main` and publishes a release
+when `version.php` names one that does not exist yet; the release notes come from `CHANGES.md`. A version that already
+has a release is left alone.
 
 ## Oversight
 
