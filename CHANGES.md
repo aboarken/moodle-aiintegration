@@ -1,5 +1,19 @@
 # Changes
 
+## 0.10.0 (beta)
+
+8 new tools (113 in total), all in toolsets that are off until an administrator enables them.
+
+- List what an activity contains (book chapters, lesson pages, feedback questions, database fields, glossary entries)
+  and remove one of them; change a book chapter.
+- Read the text of Word, PowerPoint and OpenDocument files in File and Folder resources.
+- Matching questions in quizzes.
+- Cohorts: list the cohorts available to a course and enrol a cohort in it (cohort sync).
+- Create a learning plan, for oneself or for a user whose plans one may manage.
+- List the backup files one can restore from, and restore from one of them.
+- A summary of site figures for people who may view site reports.
+- The social course format, where the site has it enabled.
+
 ## 0.9.0 (beta)
 
 25 new tools (105 in total), all in toolsets that are off until an administrator enables them.

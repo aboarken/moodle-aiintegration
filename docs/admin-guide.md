@@ -36,11 +36,11 @@ capability again on the exact course or activity.
 | Completion | Yes | Activity and course completion (read) |
 | Bulk changes | Yes | One create or update tool applied to up to 20 items |
 | Grading and assessment | No | Assignment submissions, grading, gradebook changes, gradebook categories and manual grade items, quiz results |
-| More activity types | No | Quiz (questions added and removed), Book, Choice, Glossary, Lesson, Feedback, Database, Wiki, Workshop (criteria, phases, allocation, grade calculation), H5P, SCORM and IMS packages |
-| Course backup, copy and restore | No | Background course backup, course copy, restore of one's own backup into a new course, job status |
-| Competencies and learning plans | No | Read; link and unlink course competencies; rate a student on a course competency |
-| Course logs | No | The course Logs report, without IP addresses |
-| Course administration | No | Groupings, calendar events, enrolment methods (list, switch on and off, add self enrolment), badges (list, award by hand) |
+| More activity types | No | Quiz (questions added and removed), Book, Choice, Glossary, Lesson, Feedback, Database, Wiki, Workshop (criteria, phases, allocation, grade calculation), H5P, SCORM and IMS packages; listing and removing the pieces inside book, lesson, feedback, database and glossary activities |
+| Course backup, copy and restore | No | Background course backup, course copy, list backup files, restore a backup into a new course, job status |
+| Competencies and learning plans | No | Read; link and unlink course competencies; rate a student; create a learning plan |
+| Course logs and site summary | No | The course Logs report, without IP addresses; site-wide figures for people who may view site reports |
+| Course administration | No | Groupings, calendar events, enrolment methods (list, switch on and off, add self enrolment, add cohort sync), cohorts (list), badges (list, award by hand) |
 | User accounts and roles | No | Create a user (password emailed by Moodle), update or suspend a user, give and take away roles in a course. Every one of them asks for confirmation. |
 
 The complete list of tools, with the Moodle function each one uses and how it was tested, is in the

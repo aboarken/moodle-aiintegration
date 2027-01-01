@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated for release 0.9.0. "Tested" means the automated tests pass on that Moodle version.
+Last updated for release 0.10.0. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -97,6 +97,11 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_list_learning_plans` | competencies (off by default) | `core_competency\api::list_user_plans()`, `list_plan_competencies()` | Tested (automated); on real sites only with no plans set up |
 | `moodle_list_course_log` | reports (off by default) | Log manager `sql_reader::get_events_select()` | Tested |
 | `moodle_list_enrolment_methods` | courseadmin (off by default) | `enrol_get_instances()` | Tested |
+| `moodle_list_activity_items` | moreactivities (off by default) | Book chapters, lesson pages (`lesson::load_all_pages()`), feedback items, database fields, glossary entries | Tested: all five kinds |
+| `moodle_list_cohorts` | courseadmin (off by default) | `cohort_get_available_cohorts()` | Tested (automated; on real sites with no cohorts set up) |
+| `moodle_list_backup_files` | backup (off by default) | File API: the user's private backup area and a course's backup area | Tested |
+| `moodle_get_site_summary` | reports (off by default) | Counts from the user, course, category and enrolment tables | Tested |
+| `moodle_get_file_text`, office documents | content | The plugin's own reader for `.docx`, `.pptx`, `.odt`, `.odp` (text only) | Tested (automated only), including an unreadable file and an archive that expands to 25 MB |
 | `moodle_list_badges` | courseadmin (off by default) | `badges_get_badges()` | Tested (automated; on real sites with no badges set up) |
 
 ### Tools that change Moodle
@@ -158,6 +163,13 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_restore_course` | S | backup (off by default) | `restore_controller` in a background task, into a new hidden course | Tested: a manager restored a backup on real 4.5 and 5.3 sites and all 27 activities arrived |
 | `moodle_add_course_competency` | W | competencies (off by default) | `core_competency\api::add_competency_to_course()` | Tested (automated only) |
 | `moodle_remove_course_competency`, `moodle_rate_course_competency` | S | competencies (off by default) | `api::remove_competency_from_course()`, `api::grade_competency_in_course()` | Tested (automated only) |
+| `moodle_delete_activity_item` | S | moreactivities (off by default) | Book: the steps of the module's own delete page; lesson: `lesson_page::delete()`; feedback: `feedback_delete_item()`; database: the field's `delete_field()`; glossary: external function `mod_glossary_delete_entry` | Tested: all five kinds; book chapter on real sites |
+| `moodle_update_book_chapter` | W | moreactivities (off by default) | The steps of the Book module's own chapter editing page, with its event | Tested |
+| `moodle_add_quiz_question`, type `match` | W | moreactivities (off by default) | The matching question type's `save_question()` | Tested; Moodle's question engine marked a response |
+| `moodle_add_cohort_enrolment` | S | courseadmin (off by default) | The cohort sync plugin's `can_add_instance()` and `add_instance()`; `cohort_can_view_cohort()` | Tested (automated only): members enrolled, a later member enrolled by Moodle's own sync |
+| `moodle_create_learning_plan` | W | competencies (off by default) | `core_competency\api::create_plan()`, `add_competency_to_plan()` | Tested |
+| `moodle_restore_course` with `backup_file_id` | S | backup (off by default) | As before, from a backup file already in Moodle | Tested: restored on real 4.5 and 5.3 sites with all 27 activities |
+| `moodle_create_course` and `moodle_update_course`, format `social` | W | courses | `create_course()`, `update_course()` | Tested where the site has the format enabled; refused where it is disabled |
 | `moodle_create_user` | S | useradmin (off by default) | External function `core_user_create_users` with a generated, emailed password | Tested |
 | `moodle_update_user` | S | useradmin (off by default) | Moodle's user update function; sessions ended on suspension | Tested |
 | `moodle_assign_role`, `moodle_unassign_role` | S | useradmin (off by default) | `get_assignable_roles()`, `role_assign()`, `role_unassign()` | Tested |
@@ -195,21 +207,25 @@ Notes on the write tools:
 - Restore: only a backup the same user made with `moodle_backup_course`, into a new hidden course, without people.
 - Not available, and why:
   - **Writing H5P or SCORM content.** These are made with authoring tools; the plugin places existing packages.
-  - **Reading PDF and Office documents.** Moodle has no text extraction for them; only text files are returned.
-  - **Editing content after it was added** (lesson pages, feedback questions, database fields, book chapters, workshop
-    criteria, question text) and **editing the settings of the "more activity types"**. Each needs the module's own
-    full form reproduced; not done. Wiki pages, quiz question removal and calendar events are the exceptions.
+  - **Reading PDF, spreadsheets and older Office formats.** Word, PowerPoint and OpenDocument text is read; Moodle
+    has no text extraction for the rest.
+  - **Editing content after it was added**, beyond what is listed: book chapters can be changed and wiki pages
+    rewritten; book chapters, lesson pages, feedback questions, database fields, glossary entries and quiz questions
+    can be removed. Lesson pages, feedback questions, database fields, workshop criteria and question text cannot be
+    changed in place, and the settings of the "more activity types" cannot be edited. Each needs the module's own full
+    form reproduced; not done.
   - **Question bank management** outside a quiz; random questions; question types beyond the five listed.
   - **Branching and clusters in lessons; file, picture and location fields and custom templates in databases.**
   - **Workshops that use groups, other grading strategies than accumulative, or other evaluation methods.**
   - **Capability overrides and role definitions.** Deliberately left out: they change what everyone can do.
   - **Deleting user accounts, changing passwords, bulk user upload.** Deliberately left out.
-  - **Enrolment methods other than manual and self** (cohort sync, guest access, payment): listing and switching on
-    and off only.
+  - **Enrolment methods other than manual, self and cohort sync** (guest access, payment and others): listing and
+    switching on and off only.
   - **Creating badges and their criteria** (awarding existing ones is available); **certificates** (not part of
-    Moodle itself); **creating competencies, frameworks and learning plans** (linking and rating is available).
-  - **Site-wide reports and analytics; restoring backup files uploaded by other means; course formats other than
-    topics and weeks.**
+    Moodle itself); **creating competencies and frameworks** (linking, rating and learning plans are available).
+  - **Detailed site-wide reports and analytics** (a summary of site figures is available); **restoring backup files
+    that are not yet in Moodle** (there is no way to upload one); **course formats other than topics, weeks and
+    social.**
 
 ## Third-party plugins
 

@@ -1,6 +1,6 @@
 # Security test report
 
-Release 0.9.0. This report says what was tested against the [threat model](security.md), how, and with what result.
+Release 0.10.0. This report says what was tested against the [threat model](security.md), how, and with what result.
 It was written by the same party that wrote the code. It is not an independent audit or a penetration test, and it
 should not be read as one.
 
@@ -18,7 +18,7 @@ should not be read as one.
 
 ## Results
 
-168 automated tests with 6884 assertions pass on both local versions. 7 Behat scenarios pass on both.
+174 automated tests with 7396 assertions pass on both local versions. 7 Behat scenarios pass on both.
 
 | Area | What was attempted | Result |
 |---|---|---|
@@ -27,7 +27,7 @@ should not be read as one.
 | OAuth | Missing or wrong PKCE verifier, reused code, code for another client, unregistered or look-alike return address, replayed refresh token, requests after the user lost access, open redirect | All refused; a replay ends the connection. `oauth_test` (15 tests) |
 | Transport | HTTP instead of HTTPS, foreign browser origin, oversized body, wrong content type, malformed JSON-RPC, mismatched headers, GET and DELETE | All refused with the correct status. `endpoint_test`, `protocol_test` |
 | Read-only tokens | Calling every kind of write tool | Not listed and refused. `protocol_test::test_read_only_token_cannot_reach_write_tools` |
-| Other people's courses | Every tool that takes a course, activity, user, group, discussion, post or grade item, called by a teacher of a different course (89 tools) | Every call refused with an answer that does not reveal whether the target exists; 37 tables unchanged. `security_test::test_no_tool_reaches_into_a_course_the_user_is_not_in` |
+| Other people's courses | Every tool that takes a course, activity, user, group, discussion, post or grade item, called by a teacher of a different course (94 tools) | Every call refused with an answer that does not reveal whether the target exists; 37 tables unchanged. `security_test::test_no_tool_reaches_into_a_course_the_user_is_not_in` |
 | Students | Every tool that changes something, called by a student of the course with a read-and-write token (all except what Moodle lets students do: post and reply in a forum, add a glossary or database entry, write a wiki page, keep a personal calendar, send a message) | Every call refused or not offered; 37 tables unchanged. `security_test::test_a_student_cannot_change_the_course_through_any_tool` |
 | Hidden things | Hidden courses, activities, sections, grade items and grades; other groups in separate-groups courses; question-and-answer forums; anonymous marking | Left out or refused, as in the Moodle interface. `tools_test`, `read_tools_test`, `communication_test`, `assessment_test` |
 | Identity | Arguments, headers, cookies and protocol metadata naming another user | Rejected or ignored; the request runs as the token's owner. `security_test::test_the_caller_cannot_name_another_user_as_the_actor` |
