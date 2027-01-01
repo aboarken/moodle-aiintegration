@@ -99,7 +99,7 @@ if ($hassiteconfig) {
             "$plugin/enabledtoolsets",
             new lang_string('setting:enabledtoolsets', $plugin),
             new lang_string('setting:enabledtoolsets_desc', $plugin),
-            array_fill_keys(array_keys($toolsets), 1),
+            array_fill_keys(explode(',', config::DEFAULTS['enabledtoolsets']), 1),
             $toolsets
         ));
 
@@ -142,6 +142,7 @@ if ($hassiteconfig) {
         $settings->add(new admin_setting_heading("$plugin/changes", new lang_string('settings:changes', $plugin), ''));
         $checkbox('confirmwrites');
         $checkbox('strictconfirm');
+        $text('bulkbatchsize');
         $text('maxuploadbytes');
         $text('allowedfileextensions', PARAM_TEXT);
 

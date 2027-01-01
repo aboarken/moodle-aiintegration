@@ -68,13 +68,18 @@ class registry {
         \local_aiintegration\tools\core\delete_group::class,
         \local_aiintegration\tools\core\set_group_members::class,
         \local_aiintegration\tools\core\post_forum_discussion::class,
+        \local_aiintegration\tools\core\run_bulk::class,
+        \local_aiintegration\tools\core\get_courses_report::class,
+        \local_aiintegration\tools\core\backup_course::class,
+        \local_aiintegration\tools\core\get_job_status::class,
     ];
 
     /** @var string The toolset that is always available. */
     public const TOOLSET_CORE = 'core';
 
     /** @var string[] Toolsets an administrator can switch on and off, and a user can limit a token to. */
-    public const OPTIONAL_TOOLSETS = ['courses', 'content', 'users', 'communication', 'grades', 'calendar', 'completion'];
+    public const OPTIONAL_TOOLSETS = ['courses', 'content', 'users', 'communication', 'grades', 'calendar', 'completion',
+        'bulk', 'assessment', 'moreactivities', 'backup'];
 
     /** @var tool[]|null Extra tools registered for tests. */
     private static ?array $testtools = null;

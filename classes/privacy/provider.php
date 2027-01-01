@@ -65,6 +65,18 @@ class provider implements
             'scope' => 'privacy:metadata:oacode:scope',
             'timeexpires' => 'privacy:metadata:oacode:timeexpires',
         ], 'privacy:metadata:oacode');
+        $collection->add_database_table('local_aiintegration_job', [
+            'userid' => 'privacy:metadata:job:userid',
+            'type' => 'privacy:metadata:job:type',
+            'result' => 'privacy:metadata:job:result',
+            'timecreated' => 'privacy:metadata:job:timecreated',
+        ], 'privacy:metadata:job');
+        $collection->add_database_table('local_aiintegration_confirm', [
+            'userid' => 'privacy:metadata:confirm:userid',
+            'toolname' => 'privacy:metadata:confirm:toolname',
+            'preview' => 'privacy:metadata:confirm:preview',
+            'timecreated' => 'privacy:metadata:confirm:timecreated',
+        ], 'privacy:metadata:confirm');
         $collection->add_database_table('local_aiintegration_audit', [
             'userid' => 'privacy:metadata:audit:userid',
             'eventtype' => 'privacy:metadata:audit:eventtype',
@@ -216,6 +228,8 @@ class provider implements
         global $DB;
         $DB->delete_records('local_aiintegration_token', ['userid' => $userid]);
         $DB->delete_records('local_aiintegration_oacode', ['userid' => $userid]);
+        $DB->delete_records('local_aiintegration_job', ['userid' => $userid]);
+        $DB->delete_records('local_aiintegration_confirm', ['userid' => $userid]);
         $DB->delete_records('local_aiintegration_audit', ['userid' => $userid]);
     }
 }

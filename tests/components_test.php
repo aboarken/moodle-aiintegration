@@ -194,6 +194,12 @@ final class components_test extends \advanced_testcase {
         foreach (array_keys(config::DEFAULTS) as $name) {
             $this->assertContains($name, $names, "Setting $name is missing from the settings page.");
         }
+        // A fresh installation starts with the default toolsets, not with every toolset there is.
+        $setting = current(array_filter((array) $page->settings, fn($candidate) => $candidate->name === 'enabledtoolsets'));
+        $default = array_keys(array_filter($setting->get_defaultsetting()));
+        $this->assertEqualsCanonicalizing(explode(',', config::DEFAULTS['enabledtoolsets']), $default);
+        $this->assertNotContains('backup', $default);
+
         // Without the manage capability the page is not available.
         $this->setUser($this->getDataGenerator()->create_user());
         $page = admin_get_root(true, true)->locate('local_aiintegration');

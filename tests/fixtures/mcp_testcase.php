@@ -39,6 +39,8 @@ abstract class mcp_testcase extends \advanced_testcase {
         parent::setUp();
         $this->resetAfterTest();
         set_config('enabled', 1, 'local_aiintegration');
+        // The toolsets a fresh installation starts with, whatever this test site had saved before.
+        set_config('enabledtoolsets', config::DEFAULTS['enabledtoolsets'], 'local_aiintegration');
         \local_aiintegration\provider\manager::reset();
     }
 

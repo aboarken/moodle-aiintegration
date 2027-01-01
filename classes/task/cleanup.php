@@ -41,6 +41,7 @@ class cleanup extends \core\task\scheduled_task {
         $audit = \local_aiintegration\audit\logger::cleanup();
         $clients = \local_aiintegration\oauth\client_registry::cleanup();
         \local_aiintegration\execution\confirmation::cleanup();
+        \local_aiintegration\job\manager::cleanup();
         mtrace("local_aiintegration: deleted {$tokens} old tokens and {$audit} old audit records.");
         mtrace("local_aiintegration: deleted {$clients} unused OAuth clients.");
     }
