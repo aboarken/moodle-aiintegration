@@ -46,6 +46,11 @@ class config {
         'tokenretention' => 30,
         'auditenabled' => 1,
         'auditretention' => 180,
+        'oauthenabled' => 0,
+        'oauthdcr' => 1,
+        'oauthcimd' => 1,
+        'oauthaccesslifetime' => 60,
+        'oauthgrantlifetime' => 30,
     ];
 
     /**
@@ -142,5 +147,33 @@ class config {
      */
     public static function endpoint_url(): \moodle_url {
         return new \moodle_url('/local/aiintegration/mcp.php');
+    }
+
+    /**
+     * The OAuth issuer identifier of this site's authorization server.
+     *
+     * @return string
+     */
+    public static function oauth_issuer(): string {
+        return (new \moodle_url('/local/aiintegration/oauth.php'))->out(false);
+    }
+
+    /**
+     * The URL of an OAuth endpoint.
+     *
+     * @param string $name authorize, token, register, revoke or resource.
+     * @return string
+     */
+    public static function oauth_url(string $name): string {
+        return (new \moodle_url('/local/aiintegration/oauth/' . $name . '.php'))->out(false);
+    }
+
+    /**
+     * Whether sign-in through OAuth is available.
+     *
+     * @return bool
+     */
+    public static function oauth_enabled(): bool {
+        return self::is_on('enabled') && self::is_on('oauthenabled');
     }
 }

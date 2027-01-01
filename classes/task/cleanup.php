@@ -39,6 +39,8 @@ class cleanup extends \core\task\scheduled_task {
     public function execute() {
         $tokens = \local_aiintegration\token\manager::cleanup();
         $audit = \local_aiintegration\audit\logger::cleanup();
+        $clients = \local_aiintegration\oauth\client_registry::cleanup();
         mtrace("local_aiintegration: deleted {$tokens} old tokens and {$audit} old audit records.");
+        mtrace("local_aiintegration: deleted {$clients} unused OAuth clients.");
     }
 }

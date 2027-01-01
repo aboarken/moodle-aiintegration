@@ -111,6 +111,18 @@ if ($hassiteconfig) {
         ));
         $text('tokenretention');
 
+        // Sign-in through OAuth.
+        $settings->add(new admin_setting_heading(
+            "$plugin/oauth",
+            new lang_string('settings:oauth', $plugin),
+            new lang_string('settings:oauth_desc', $plugin, config::oauth_issuer())
+        ));
+        $checkbox('oauthenabled');
+        $checkbox('oauthcimd');
+        $checkbox('oauthdcr');
+        $text('oauthaccesslifetime');
+        $text('oauthgrantlifetime');
+
         // Security.
         $settings->add(new admin_setting_heading("$plugin/security", new lang_string('settings:security', $plugin), ''));
         $checkbox('requirehttps');

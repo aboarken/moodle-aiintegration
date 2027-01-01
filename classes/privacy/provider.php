@@ -57,7 +57,14 @@ class provider implements
             'timelastused' => 'privacy:metadata:token:timelastused',
             'lastip' => 'privacy:metadata:token:lastip',
             'lastclient' => 'privacy:metadata:token:lastclient',
+            'oauthclientid' => 'privacy:metadata:token:oauthclientid',
+            'refreshexpires' => 'privacy:metadata:token:refreshexpires',
         ], 'privacy:metadata:token');
+        $collection->add_database_table('local_aiintegration_oacode', [
+            'userid' => 'privacy:metadata:oacode:userid',
+            'scope' => 'privacy:metadata:oacode:scope',
+            'timeexpires' => 'privacy:metadata:oacode:timeexpires',
+        ], 'privacy:metadata:oacode');
         $collection->add_database_table('local_aiintegration_audit', [
             'userid' => 'privacy:metadata:audit:userid',
             'eventtype' => 'privacy:metadata:audit:eventtype',
@@ -130,6 +137,8 @@ class provider implements
                     'timelastused' => $token->timelastused ? transform::datetime($token->timelastused) : null,
                     'lastip' => $token->lastip,
                     'lastclient' => $token->lastclient,
+                    'connectedthroughoauth' => transform::yesno(!empty($token->oauthclientid)),
+                    'refreshexpires' => $token->refreshexpires ? transform::datetime($token->refreshexpires) : null,
                 ];
             }
             if ($tokens) {
@@ -206,6 +215,7 @@ class provider implements
     private static function delete_user(int $userid): void {
         global $DB;
         $DB->delete_records('local_aiintegration_token', ['userid' => $userid]);
+        $DB->delete_records('local_aiintegration_oacode', ['userid' => $userid]);
         $DB->delete_records('local_aiintegration_audit', ['userid' => $userid]);
     }
 }

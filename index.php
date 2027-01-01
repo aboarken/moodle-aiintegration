@@ -99,19 +99,22 @@ unset($SESSION->local_aiintegration_newtoken);
 $now = time();
 $tokens = [];
 foreach (manager::get_user_tokens($USER->id) as $token) {
-    $status = manager::status($token, $now);
+    $status = manager::connection_status($token, $now);
+    $isoauth = !empty($token->oauthclientid);
+    $ends = $isoauth ? max($token->timeexpires, (int) $token->refreshexpires) : $token->timeexpires;
     $tokens[] = [
         'id' => $token->id,
         'name' => format_string($token->name),
-        'hint' => $token->tokenhint,
+        'hint' => $isoauth ? '' : $token->tokenhint,
+        'isoauth' => $isoauth,
         'scope' => get_string('scope_' . $token->scope . '_short', 'local_aiintegration'),
         'toolsets' => implode(', ', array_map(
             fn($toolset) => get_string('toolset_' . $toolset, 'local_aiintegration'),
             array_intersect(registry::OPTIONAL_TOOLSETS, explode(',', (string) $token->toolsets))
         )),
         'created' => userdate($token->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
-        'expires' => userdate($token->timeexpires, get_string('strftimedatetimeshort', 'langconfig')),
-        'remaining' => $status === 'active' ? format_time($token->timeexpires - $now) : '',
+        'expires' => userdate($ends, get_string('strftimedatetimeshort', 'langconfig')),
+        'remaining' => $status === 'active' ? format_time($ends - $now) : '',
         'lastused' => $token->timelastused
             ? userdate($token->timelastused, get_string('strftimedatetimeshort', 'langconfig'))
             : get_string('never'),

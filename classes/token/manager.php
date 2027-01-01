@@ -116,7 +116,7 @@ class manager {
             }
         }
 
-        $plaintext = self::PREFIX . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $plaintext = self::random_token(self::PREFIX);
         $record = (object) [
             'userid' => $user->id,
             'name' => $name,
@@ -192,6 +192,109 @@ class manager {
     }
 
     /**
+     * The state of a token as its owner should see it. A connection made through OAuth stays active while
+     * it can still be refreshed, even though each access token is short-lived.
+     *
+     * @param \stdClass $token Token record.
+     * @param int|null $now Time to evaluate at, defaults to now.
+     * @return string active, revoked or expired.
+     */
+    public static function connection_status(\stdClass $token, ?int $now = null): string {
+        $now = $now ?? time();
+        if (empty($token->oauthclientid) || !empty($token->timerevoked)) {
+            return self::status($token, $now);
+        }
+        return max($token->timeexpires, (int) $token->refreshexpires) > $now ? 'active' : 'expired';
+    }
+
+    /**
+     * Issue the tokens of a new OAuth authorisation.
+     *
+     * @param \stdClass $user The user who approved the client.
+     * @param \stdClass $client The OAuth client record.
+     * @param string $scope read or write.
+     * @param string[] $toolsets Toolsets to limit the tokens to; empty for all.
+     * @return array [\stdClass record, string access token, string refresh token]
+     */
+    public static function issue_oauth(\stdClass $user, \stdClass $client, string $scope, array $toolsets = []): array {
+        global $DB;
+
+        $now = time();
+        $access = self::random_token(self::PREFIX);
+        $refresh = self::random_token('mar_');
+        $toolsets = array_values(array_intersect(registry::OPTIONAL_TOOLSETS, $toolsets));
+        $record = (object) [
+            'userid' => $user->id,
+            'name' => $client->name,
+            'tokenhash' => self::hash($access),
+            'tokenhint' => substr($access, 0, 8) . '...' . substr($access, -4),
+            'scope' => $scope === self::SCOPE_WRITE ? self::SCOPE_WRITE : self::SCOPE_READ,
+            'toolsets' => $toolsets ? implode(',', $toolsets) : null,
+            'iprestriction' => null,
+            'timecreated' => $now,
+            'timeexpires' => $now + max(1, config::get_int('oauthaccesslifetime')) * MINSECS,
+            'timerevoked' => 0,
+            'timelastused' => null,
+            'lastip' => null,
+            'lastclient' => null,
+            'oauthclientid' => $client->id,
+            'refreshhash' => self::hash($refresh),
+            'prevrefreshhash' => null,
+            'refreshexpires' => $now + max(1, config::get_int('oauthgrantlifetime')) * DAYSECS,
+        ];
+        $record->id = $DB->insert_record(self::TABLE, $record);
+
+        logger::log([
+            'eventtype' => 'token_created',
+            'userid' => $user->id,
+            'tokenid' => $record->id,
+            'tokenhint' => $record->tokenhint,
+            'client' => $client->name,
+            'status' => 'success',
+        ]);
+        \local_aiintegration\event\token_created::create([
+            'objectid' => $record->id,
+            'context' => \context_user::instance($user->id),
+            'userid' => $user->id,
+            'relateduserid' => $user->id,
+            'other' => ['scope' => $record->scope, 'timeexpires' => $record->refreshexpires],
+        ])->trigger();
+        return [$record, $access, $refresh];
+    }
+
+    /**
+     * Replace the access token and the refresh token of an OAuth authorisation. The authorisation keeps its
+     * original end date; the previous refresh token is remembered only to detect its reuse.
+     *
+     * @param \stdClass $token The token record.
+     * @return array [\stdClass record, string access token, string refresh token]
+     */
+    public static function rotate_oauth(\stdClass $token): array {
+        global $DB;
+
+        $now = time();
+        $access = self::random_token(self::PREFIX);
+        $refresh = self::random_token('mar_');
+        $token->prevrefreshhash = $token->refreshhash;
+        $token->refreshhash = self::hash($refresh);
+        $token->tokenhash = self::hash($access);
+        $token->tokenhint = substr($access, 0, 8) . '...' . substr($access, -4);
+        $token->timeexpires = min($now + max(1, config::get_int('oauthaccesslifetime')) * MINSECS, $token->refreshexpires);
+        $DB->update_record(self::TABLE, $token);
+        return [$token, $access, $refresh];
+    }
+
+    /**
+     * Generate a token: a prefix followed by 256 bits of randomness.
+     *
+     * @param string $prefix Prefix identifying the kind of token.
+     * @return string
+     */
+    private static function random_token(string $prefix): string {
+        return $prefix . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+    }
+
+    /**
      * Revoke a token. Takes effect on the next request made with it.
      *
      * @param int $tokenid Token id.
@@ -246,7 +349,7 @@ class manager {
     }
 
     /**
-     * Tokens of a user that are neither revoked nor expired.
+     * Personal tokens of a user that are neither revoked nor expired. Connections made through OAuth are not counted.
      *
      * @param int $userid Owner.
      * @return \stdClass[]
@@ -255,7 +358,7 @@ class manager {
         global $DB;
         return array_values($DB->get_records_select(
             self::TABLE,
-            'userid = :userid AND timerevoked = 0 AND timeexpires > :now',
+            'userid = :userid AND timerevoked = 0 AND timeexpires > :now AND oauthclientid IS NULL',
             ['userid' => $userid, 'now' => time()],
             'timecreated DESC, id DESC'
         ));
@@ -274,7 +377,7 @@ class manager {
             ['userid' => $userid],
             'timecreated DESC, id DESC',
             'id, userid, name, tokenhint, scope, toolsets, iprestriction, timecreated, timeexpires, timerevoked,
-             timelastused, lastip, lastclient'
+             timelastused, lastip, lastclient, oauthclientid, refreshexpires'
         ));
     }
 
@@ -304,8 +407,9 @@ class manager {
         global $DB;
 
         $cutoff = time() - max(0, config::get_int('tokenretention')) * DAYSECS;
-        $select = '(timeexpires < :cutoff1) OR (timerevoked > 0 AND timerevoked < :cutoff2)';
-        $params = ['cutoff1' => $cutoff, 'cutoff2' => $cutoff];
+        $select = '(timeexpires < :cutoff1 AND (refreshexpires IS NULL OR refreshexpires < :cutoff3))
+                OR (timerevoked > 0 AND timerevoked < :cutoff2)';
+        $params = ['cutoff1' => $cutoff, 'cutoff2' => $cutoff, 'cutoff3' => $cutoff];
         $count = $DB->count_records_select(self::TABLE, $select, $params);
         $DB->delete_records_select(self::TABLE, $select, $params);
         return $count;

@@ -1,0 +1,68 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_aiintegration/authorize
+
+    Consent page shown when an AI application asks to connect to the user's Moodle account.
+
+    Example context (json):
+    {
+        "action": "https://moodle.example.com/local/aiintegration/oauth/authorize.php",
+        "sesskey": "abc123",
+        "hidden": [{"name": "client_id", "value": "mac_example"}],
+        "clientname": "Example Assistant",
+        "returnsto": "assistant.example.com",
+        "username": "Tessa Teacher",
+        "sitename": "Example School",
+        "canwrite": true,
+        "days": 30,
+        "manageurl": "https://moodle.example.com/local/aiintegration/index.php"
+    }
+}}
+<div class="local_aiintegration_authorize">
+    <h2 class="h4">{{#str}}oauth:heading, local_aiintegration, {{clientname}}{{/str}}</h2>
+    <p>{{#str}}oauth:intro, local_aiintegration, { "user": {{#quote}}{{username}}{{/quote}}, "site": {{#quote}}{{sitename}}{{/quote}} }{{/str}}</p>
+    <dl>
+        <dt>{{#str}}oauth:application, local_aiintegration{{/str}}</dt>
+        <dd>{{clientname}} <span class="text-muted">({{#str}}oauth:selfreported, local_aiintegration{{/str}})</span></dd>
+        <dt>{{#str}}oauth:returnsto, local_aiintegration{{/str}}</dt>
+        <dd><code>{{returnsto}}</code></dd>
+    </dl>
+    <div class="alert alert-warning" role="note">{{#str}}oauth:warning, local_aiintegration{{/str}}</div>
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#hidden}}
+            <input type="hidden" name="{{name}}" value="{{value}}">
+        {{/hidden}}
+        <fieldset class="mb-3">
+            <legend class="h6">{{#str}}scope, local_aiintegration{{/str}}</legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="access" id="local_aiintegration_access_read" value="read" checked>
+                <label class="form-check-label" for="local_aiintegration_access_read">{{#str}}oauth:access_read, local_aiintegration{{/str}}</label>
+            </div>
+            {{#canwrite}}
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="access" id="local_aiintegration_access_write" value="write">
+                    <label class="form-check-label" for="local_aiintegration_access_write">{{#str}}oauth:access_write, local_aiintegration{{/str}}</label>
+                </div>
+            {{/canwrite}}
+        </fieldset>
+        <p class="text-muted">{{#str}}oauth:duration, local_aiintegration, {{days}}{{/str}}</p>
+        <button type="submit" name="allow" value="1" class="btn btn-primary">{{#str}}oauth:allow, local_aiintegration{{/str}}</button>
+        <button type="submit" name="deny" value="1" class="btn btn-secondary">{{#str}}cancel{{/str}}</button>
+    </form>
+</div>

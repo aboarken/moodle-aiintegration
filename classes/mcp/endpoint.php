@@ -121,6 +121,14 @@ class endpoint {
             ]);
             // One response for every cause, so a caller cannot tell a wrong token from an expired one.
             $challenge = 'Bearer realm="Moodle AI Integration"';
+            if (config::oauth_enabled()) {
+                // Tells OAuth-capable clients where to find the authorization server (RFC 9728). Clients request
+                // exactly the scopes named here, so both are named; the user then chooses on the consent page,
+                // where read-only is preselected.
+                $challenge .= ', resource_metadata="' . config::oauth_url('resource') . '"'
+                    . ', scope="' . \local_aiintegration\oauth\metadata::SCOPE_READ . ' '
+                    . \local_aiintegration\oauth\metadata::SCOPE_WRITE . '"';
+            }
             if ($e->reason !== 'missing') {
                 $challenge .= ', error="invalid_token"';
             }
