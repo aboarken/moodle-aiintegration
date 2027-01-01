@@ -35,11 +35,13 @@ capability again on the exact course or activity.
 | Calendar | Yes | Calendar events (read) |
 | Completion | Yes | Activity and course completion (read) |
 | Bulk changes | Yes | One create or update tool applied to up to 20 items |
-| Grading and assessment | No | Assignment submissions, grading, gradebook changes, quiz results |
-| More activity types | No | Quiz with questions, Book with chapters, Choice, Glossary with entries, Lesson with pages, Feedback survey with questions, Database with fields and entries, Wiki with pages, Workshop with assessment criteria and phases, H5P and SCORM packages |
-| Course backup and copy | No | Background course backup, course copy, job status |
-| Competencies and learning plans | No | Read only |
+| Grading and assessment | No | Assignment submissions, grading, gradebook changes, gradebook categories and manual grade items, quiz results |
+| More activity types | No | Quiz (questions added and removed), Book, Choice, Glossary, Lesson, Feedback, Database, Wiki, Workshop (criteria, phases, allocation, grade calculation), H5P, SCORM and IMS packages |
+| Course backup, copy and restore | No | Background course backup, course copy, restore of one's own backup into a new course, job status |
+| Competencies and learning plans | No | Read; link and unlink course competencies; rate a student on a course competency |
 | Course logs | No | The course Logs report, without IP addresses |
+| Course administration | No | Groupings, calendar events, enrolment methods (list, switch on and off, add self enrolment), badges (list, award by hand) |
+| User accounts and roles | No | Create a user (password emailed by Moodle), update or suspend a user, give and take away roles in a course. Every one of them asks for confirmation. |
 
 The complete list of tools, with the Moodle function each one uses and how it was tested, is in the
 [support matrix](support-matrix.md).
@@ -60,12 +62,13 @@ The complete list of tools, with the Moodle function each one uses and how it wa
 
 ## H5P and SCORM packages
 
-Both are zip archives made with other tools; the plugin adds existing packages to a course, it does not write them.
+H5P, SCORM and IMS packages are zip archives made with other tools; the plugin adds existing packages to a course, it does not write them.
 
 - A package sent inside a request is limited by **Maximum uploaded file size** (512 KB by default). Most real packages
   are larger.
-- **Fetch H5P and SCORM packages from a link** (off by default) lets an assistant give an https link instead, which
-  this server downloads, up to **Maximum size of a fetched package** (20 MB by default). The download uses Moodle's
+- **Fetch files and packages from a link** (off by default) lets an assistant give an https link instead, for
+  packages and for File resources, which this server downloads, up to **Maximum size of a fetched file** (20 MB by
+  default). Files fetched for File resources must be of an allowed file type. The download uses Moodle's
   own HTTP client, so the hosts and ports blocked under *Site administration > General > Security > HTTP security*
   are refused; by default that covers this server itself, private networks and cloud metadata addresses. Redirects
   are not followed. Turning this on means users can make your server fetch files from public addresses they choose.
@@ -74,6 +77,21 @@ Both are zip archives made with other tools; the plugin adds existing packages t
   and reported as an error.
 - Installing new H5P content types stays with the people Moodle already trusts with it (the capability
   `moodle/h5p:updatelibraries`, managers by default).
+
+## User accounts and roles
+
+The "User accounts and roles" toolset is for the people who already administer users in Moodle. Think before enabling
+it: it lets an assistant, on a manager's behalf and after confirmation, create accounts, suspend accounts and hand out
+roles. What it cannot do, by design: set or see a password, change a username or sign-in method, touch a site
+administrator, the guest account or the manager's own account, delete an account, assign a role Moodle would not let
+that manager assign, or change what a role is allowed to do. Consider turning on **Approve sensitive operations in
+Moodle** together with it.
+
+## Releases
+
+Each release is published on the repository's Releases page with the installable ZIP and its SHA-256 checksum. The
+`Release` workflow (`.github/workflows/release.yml`) builds them from a tag such as `v0.9.0`, after checking that the
+tag matches `version.php`; the release notes come from `CHANGES.md`.
 
 ## Oversight
 

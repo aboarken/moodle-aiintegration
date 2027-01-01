@@ -131,6 +131,41 @@ Tools: `moodle_create_h5p` or `moodle_create_scorm`, with the package inside the
 https link if the administrator allows that. The assistant cannot write H5P or SCORM content; it places existing
 packages. A package Moodle cannot play is refused and nothing is left in the course.
 
+## 18. Finish a peer assessment (automated test only; needs "More activity types")
+
+> The deadline has passed: give every essay three reviewers. ... Everyone has assessed: calculate the grades and close
+> the workshop.
+
+Tools: `moodle_allocate_workshop_reviews`, `moodle_switch_workshop_phase` (assessment, then evaluation),
+`moodle_calculate_workshop_grades`, `moodle_switch_workshop_phase` (closed). Closing writes the grades to the gradebook.
+
+## 19. Course housekeeping (Run, script; needs "Course administration")
+
+> Put groups A and B into a grouping "Lab teams". Add the field trip on 1 March, 9 to 12, to the course calendar. Let
+> students enrol themselves with the key I give you.
+
+Tools: `moodle_create_grouping`, `moodle_create_calendar_event`, `moodle_add_self_enrolment` (previewed; the key is
+never shown again).
+
+## 20. Gradebook set-up (Run, script; needs "Grading and assessment")
+
+> Add a gradebook category "Homework" and an "Oral exam" item out of 20 in it, and give Sam 17.
+
+Tools: `moodle_create_grade_category`, `moodle_create_grade_item`, `moodle_update_grade`.
+
+## 21. Bring a course back (Run, script, as a manager; needs "Course backup, copy and restore")
+
+> Back up Biology 101. ... Restore that backup as "Biology 101 (archive copy)".
+
+Tools: `moodle_backup_course`, `moodle_get_job_status`, `moodle_restore_course`. Both run in the background.
+
+## 22. Accounts and roles (Run, script, as a manager; needs "User accounts and roles")
+
+> Create an account for Nina New, nina@example.org, and enrol her in Biology 101 as a non-editing teacher.
+
+Tools: `moodle_create_user` (Moodle emails her a password), `moodle_enrol_user`. Related: `moodle_update_user` to
+suspend an account, `moodle_assign_role` and `moodle_unassign_role` for people already in a course.
+
 ## What an assistant will be refused
 
 - Anything in a course the user is not in: the answer is the same as for a course that does not exist.

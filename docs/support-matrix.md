@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated for release 0.8.0. "Tested" means the automated tests pass on that Moodle version.
+Last updated for release 0.9.0. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 
@@ -96,6 +96,8 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_list_course_competencies` | competencies (off by default) | `core_competency\api::list_course_competencies()`, `list_user_competencies_in_course()` | Tested (automated); on real sites only with no competencies set up |
 | `moodle_list_learning_plans` | competencies (off by default) | `core_competency\api::list_user_plans()`, `list_plan_competencies()` | Tested (automated); on real sites only with no plans set up |
 | `moodle_list_course_log` | reports (off by default) | Log manager `sql_reader::get_events_select()` | Tested |
+| `moodle_list_enrolment_methods` | courseadmin (off by default) | `enrol_get_instances()` | Tested |
+| `moodle_list_badges` | courseadmin (off by default) | `badges_get_badges()` | Tested (automated; on real sites with no badges set up) |
 
 ### Tools that change Moodle
 
@@ -138,6 +140,27 @@ confirmation for every change), S sensitive (always previewed and confirmed).
 | `moodle_switch_workshop_phase` | S | moreactivities (off by default) | `workshop::switch_phase()` | Tested from setup to submission and assessment. A student saw the submission phase in a browser. A complete workshop run (submissions, allocation, assessment, grading, closing) was not carried out. |
 | `moodle_create_scorm` | W | moreactivities (off by default) | `scorm_validate_package()`, then `add_moduleinfo()` | Tested with Moodle's sample packages, uploaded and fetched from a link; a student launched the player in a browser. AICC packages not tested. |
 | `moodle_create_h5p` | W | moreactivities (off by default) | `add_moduleinfo()`, then `core_h5p\api::create_content_from_pluginfile_url()` to deploy and validate | Tested with Moodle's sample packages, uploaded and fetched from a link; the content rendered for a student in a browser. A package with an invalid or unavailable content type leaves no activity behind. |
+| `moodle_create_imscp` | W | moreactivities (off by default) | `add_moduleinfo()`; the parsed table of contents is checked afterwards | Tested (automated only) with Moodle's sample package |
+| `moodle_remove_quiz_question` | S | moreactivities (off by default) | `mod_quiz\structure::remove_slot()`, quiz grade calculator | Tested |
+| `moodle_add_quiz_question`, type `numerical` | W | moreactivities (off by default) | The numerical question type's `save_question()` | Tested; Moodle's question engine marked answers inside and outside the tolerance |
+| `moodle_allocate_workshop_reviews` | W | moreactivities (off by default) | `workshop::add_allocation()`; the random, even spread is the plugin's own | Tested (automated only): 5 submissions, 3 reviewers each, nobody their own, everyone equally many |
+| `moodle_calculate_workshop_grades` | S | moreactivities (off by default) | `aggregate_submission_grades()`, the evaluator's `update_grading_grades()`, `aggregate_grading_grades()` | Tested (automated only), in a complete workshop run that ended with the grades in the gradebook |
+| `moodle_create_grouping`, `moodle_set_grouping_groups` | W | courseadmin (off by default) | `groups_create_grouping()`, `groups_assign_grouping()`, `groups_unassign_grouping()` | Tested |
+| `moodle_delete_grouping` | S | courseadmin (off by default) | `groups_delete_grouping()` | Tested |
+| `moodle_create_calendar_event`, `moodle_update_calendar_event` | W | courseadmin (off by default) | `calendar_add_event_allowed()`, `calendar_edit_event_allowed()`, `calendar_event::create()` and `update()` | Tested: course, group and personal events |
+| `moodle_delete_calendar_event` | S | courseadmin (off by default) | `calendar_delete_event_allowed()`, `calendar_event::delete()` | Tested |
+| `moodle_add_self_enrolment` | S | courseadmin (off by default) | The self-enrolment plugin's `can_add_instance()` and `add_instance()` | Tested; a new user then enrolled with the key through Moodle's own code |
+| `moodle_set_enrolment_method_status` | S | courseadmin (off by default) | The enrolment plugin's `can_hide_show_instance()` and `update_status()` | Tested |
+| `moodle_award_badge` | S | courseadmin (off by default) | Moodle's manual award function, then `badges_award_handle_manual_criteria_review()` | Tested (automated only; the real sites had no badges) |
+| `moodle_create_grade_category`, `moodle_create_grade_item` | W | assessment (off by default) | `grade_category::insert()`, `grade_item::insert()` | Tested |
+| `moodle_update_course`, argument `format` | W | courses | `update_course()` | Tested: topics and weeks |
+| `moodle_create_file`, argument `file_url` | W | content | As for packages: Moodle's HTTP client, then the File API | Tested (automated only), when the administrator allows fetching from links |
+| `moodle_restore_course` | S | backup (off by default) | `restore_controller` in a background task, into a new hidden course | Tested: a manager restored a backup on real 4.5 and 5.3 sites and all 27 activities arrived |
+| `moodle_add_course_competency` | W | competencies (off by default) | `core_competency\api::add_competency_to_course()` | Tested (automated only) |
+| `moodle_remove_course_competency`, `moodle_rate_course_competency` | S | competencies (off by default) | `api::remove_competency_from_course()`, `api::grade_competency_in_course()` | Tested (automated only) |
+| `moodle_create_user` | S | useradmin (off by default) | External function `core_user_create_users` with a generated, emailed password | Tested |
+| `moodle_update_user` | S | useradmin (off by default) | Moodle's user update function; sessions ended on suspension | Tested |
+| `moodle_assign_role`, `moodle_unassign_role` | S | useradmin (off by default) | `get_assignable_roles()`, `role_assign()`, `role_unassign()` | Tested |
 
 Notes on the write tools:
 
@@ -164,13 +187,29 @@ Notes on the write tools:
 - Bulk changes are limited to the tools for creating and updating sections and activities, 20 items at a time
   (setting), previewed as a whole, with each item checked and reported separately. Items already done are not rolled
   back when a later item fails.
-- Not available: uploading ordinary files by link (only H5P and SCORM packages); writing H5P content; restoring a
-  course backup file (copying a course is available); editing or removing quiz questions, and question types other
-  than the four listed; random questions and question-bank management outside a quiz; branching and clusters in
-  lessons; file, picture and location fields and custom templates in databases; workshop allocation, assessment and
-  grade calculation; IMS content packages; course format changes; groupings; enrolment methods other than manual; user
-  account changes; role and permission changes; changes to competencies and learning plans (reading is available);
-  badges; certificates; calendar event changes; site-wide reports and analytics.
+- User accounts: a new account gets a password that Moodle generates and emails to the user; it never passes through
+  the assistant. Passwords, usernames and sign-in methods cannot be changed. Site administrators, the guest account
+  and the caller's own account cannot be changed.
+- Roles: only roles Moodle lets the caller assign in that course, only for people already in the course, and only role
+  assignments made by hand can be taken away.
+- Restore: only a backup the same user made with `moodle_backup_course`, into a new hidden course, without people.
+- Not available, and why:
+  - **Writing H5P or SCORM content.** These are made with authoring tools; the plugin places existing packages.
+  - **Reading PDF and Office documents.** Moodle has no text extraction for them; only text files are returned.
+  - **Editing content after it was added** (lesson pages, feedback questions, database fields, book chapters, workshop
+    criteria, question text) and **editing the settings of the "more activity types"**. Each needs the module's own
+    full form reproduced; not done. Wiki pages, quiz question removal and calendar events are the exceptions.
+  - **Question bank management** outside a quiz; random questions; question types beyond the five listed.
+  - **Branching and clusters in lessons; file, picture and location fields and custom templates in databases.**
+  - **Workshops that use groups, other grading strategies than accumulative, or other evaluation methods.**
+  - **Capability overrides and role definitions.** Deliberately left out: they change what everyone can do.
+  - **Deleting user accounts, changing passwords, bulk user upload.** Deliberately left out.
+  - **Enrolment methods other than manual and self** (cohort sync, guest access, payment): listing and switching on
+    and off only.
+  - **Creating badges and their criteria** (awarding existing ones is available); **certificates** (not part of
+    Moodle itself); **creating competencies, frameworks and learning plans** (linking and rating is available).
+  - **Site-wide reports and analytics; restoring backup files uploaded by other means; course formats other than
+    topics and weeks.**
 
 ## Third-party plugins
 

@@ -1,5 +1,22 @@
 # Changes
 
+## 0.9.0 (beta)
+
+25 new tools (105 in total), all in toolsets that are off until an administrator enables them.
+
+- New toolset "Course administration": groupings; course, group and personal calendar events; enrolment methods
+  (list, switch on and off, add self enrolment); badges (list, award by hand).
+- New toolset "User accounts and roles": create a user (Moodle generates and emails the password), update or suspend a
+  user, give and take away roles in a course. All of them ask for confirmation.
+- Gradebook: create categories and manual grade items.
+- Backup: restore one's own backup into a new, hidden course, in the background.
+- Competencies: link and unlink course competencies, rate a student.
+- Workshop: allocate submissions to reviewers at random, calculate the grades.
+- Quiz: numerical questions; remove a question.
+- IMS content packages; File resources fetched from a link (when the administrator allows fetching from links).
+- Course format (topics or weeks) can be set when updating a course.
+- A `Release` workflow publishes the installable ZIP for each version tag.
+
 ## 0.8.0 (beta)
 
 - New tools, in the "More activity types" toolset: create Lesson, Feedback, Database, Wiki, Workshop, H5P and SCORM

@@ -1,0 +1,64 @@
+name: Release
+
+# Builds the installable ZIP and attaches it to a GitHub release.
+# It runs when a tag such as v0.9.0 is pushed, when a release is published, or by hand for an existing tag.
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and release, for example v0.9.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check that the tag matches version.php
+        run: |
+          release=$(sed -n "s/^\$plugin->release = '\(.*\)';/\1/p" version.php)
+          if [ "v$release" != "$TAG" ]; then
+            echo "Tag $TAG does not match the release in version.php ($release)." >&2
+            exit 1
+          fi
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+
+      - name: Build the package
+        run: bin/build-zip.sh
+
+      - name: Check the archive layout
+        run: |
+          zip="dist/local_aiintegration-$RELEASE.zip"
+          unzip -l "$zip" | grep -q ' aiintegration/version.php$'
+          ! unzip -l "$zip" | grep -q ' aiintegration/.github/'
+          sha256sum "$zip" | tee "$zip.sha256"
+
+      - name: Write the release notes from CHANGES.md
+        run: |
+          awk -v want="## $RELEASE" '
+            index($0, want) == 1 { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGES.md > notes.md
+          test -s notes.md || echo "Release $RELEASE." > notes.md
+
+      - name: Create the release if needed and attach the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --title "AI Integration (MCP) $RELEASE" --notes-file notes.md --prerelease --verify-tag
+          fi
+          gh release upload "$TAG" "dist/local_aiintegration-$RELEASE.zip" "dist/local_aiintegration-$RELEASE.zip.sha256" --clobber

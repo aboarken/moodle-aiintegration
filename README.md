@@ -4,7 +4,7 @@
 that staff can work in Moodle through an AI assistant. The assistant acts as the connected Moodle user and can never do
 more than that user can do in the Moodle interface.
 
-**Status: beta, release 0.8.0.** All seven phases of the plan in [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) have
+**Status: beta, release 0.9.0.** All seven phases of the plan in [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) have
 been worked through. What that does and does not cover is listed honestly in the
 [support matrix](docs/support-matrix.md) and the [phase reports](docs/phase-reports/). It has been tested on
 development sites, not yet on a production site or behind Apache or nginx.
@@ -16,10 +16,11 @@ development sites, not yet on a production site or behind Apache or nginx.
 - **Sign-in through OAuth 2.1** for assistants that cannot send a pasted token.
 - **An MCP endpoint** over Streamable HTTP at `/local/aiintegration/mcp.php`, serving protocol revisions 2026-07-28,
   2025-11-25, 2025-06-18 and 2025-03-26.
-- **80 built-in tools** in thirteen toolsets: courses and sections, seven resource and activity types, participants,
-  groups and enrolment, forums and messages, grades, calendar, completion and bulk changes are on by default; grading,
-  eleven more activity types (quiz, book, choice, glossary, lesson, feedback, database, wiki, workshop, H5P, SCORM),
-  backup and course copy, competencies, and course logs are there to switch on.
+- **105 built-in tools** in fifteen toolsets. On by default (47 tools): courses and sections, seven resource and
+  activity types, participants, groups and enrolment, forums and messages, grades, calendar, completion and bulk
+  changes. There to switch on: grading and gradebook structure; twelve more activity types (quiz, book, choice,
+  glossary, lesson, feedback, database, wiki, workshop, H5P, SCORM, IMS); backup, copy and restore; competencies;
+  course logs; course administration (groupings, calendar events, enrolment methods, badges); user accounts and roles.
 - **Preview and confirmation** for sensitive changes, optionally approved by the user in Moodle itself.
 - **Third-party plugins**: administrators approve a plugin's web service functions or its adapter, tool by tool.
   Includes an adapter SDK, a small example adapter and a real adapter for the Attendance plugin.
@@ -46,6 +47,10 @@ Moodle 4.5 LTS to 5.3, on the PHP and database versions that Moodle release requ
 - [Support matrix](docs/support-matrix.md): Moodle versions, protocol, every tool, tested plugins
 - [Security and threat model](docs/security.md) and the [security test report](docs/security-test-report.md)
 - [Adapter developer guide](docs/adapter-guide.md)
+
+## Releases
+
+Installable ZIP files are on the repository's Releases page. They are built by the `Release` workflow from a version tag.
 
 ## Building the package
 
