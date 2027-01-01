@@ -68,8 +68,9 @@ class compat {
             return;
         }
         require_once($CFG->dirroot . '/course/lib.php');
-        $record = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
-        $before = $beforecmid ? $DB->get_record('course_modules', ['id' => $beforecmid], '*', MUST_EXIST) : null;
+        // Moodle 4.5 to 5.1. These records carry the module type, which 5.0 and 5.1 read.
+        $record = get_coursemodule_from_id('', $cmid, $course->id, false, MUST_EXIST);
+        $before = $beforecmid ? get_coursemodule_from_id('', $beforecmid, $course->id, false, MUST_EXIST) : null;
         moveto_module($record, $section, $before);
     }
 
