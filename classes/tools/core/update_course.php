@@ -86,8 +86,9 @@ class update_course extends write_tool {
                     'description' => 'ISO 8601, or null for no end date.'],
                 'category_id' => ['type' => 'integer', 'minimum' => 1,
                     'description' => 'Id of the category to move the course to.'],
-                'format' => ['type' => 'string', 'enum' => ['topics', 'weeks'],
-                    'description' => 'Course format: topics (custom sections) or weeks (one section per week).'],
+                'format' => ['type' => 'string', 'enum' => ['topics', 'weeks', 'social'],
+                    'description' => 'Course format: topics (custom sections), weeks (one section per week) or social (one '
+                        . 'forum).'],
             ],
             'required' => ['course_id'],
             'additionalProperties' => false,

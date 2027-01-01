@@ -51,9 +51,10 @@ class get_file_text extends tool {
     #[\Override]
     public function description(): string {
         return 'Returns the text of one file from a File or Folder resource, identified by the resource\'s cmid and the '
-            . 'file name as listed by moodle_list_course_files. Only plain text formats (text, Markdown, CSV, HTML, '
-            . 'JSON, XML) up to 100 KB are returned; for anything else, such as PDF or Word documents, only the file\'s '
-            . 'size and type are reported, because this tool does not convert documents.';
+            . 'file name as listed by moodle_list_course_files. It reads plain text formats (text, Markdown, CSV, HTML, '
+            . 'JSON, XML) up to 100 KB, and the text of Word (.docx), PowerPoint (.pptx) and OpenDocument (.odt, .odp) '
+            . 'files, without their layout, images or tables structure, cut off after 100,000 characters. For anything '
+            . 'else, such as PDF, older Office formats and spreadsheets, only the file\'s size and type are reported.';
     }
 
     #[\Override]
@@ -126,8 +127,16 @@ class get_file_text extends tool {
         $size = (int) $found->get_filesize();
         $text = null;
         $reason = null;
-        if (strpos($type, 'text/') !== 0 && !in_array($type, self::TEXT_TYPES, true)) {
-            $reason = 'Not a plain text format.';
+        $extension = strtolower(pathinfo($found->get_filename(), PATHINFO_EXTENSION));
+        if (in_array($extension, \local_aiintegration\tools\documents::EXTENSIONS, true)) {
+            if ($size > \local_aiintegration\tools\documents::MAX_FILE_BYTES) {
+                $reason = 'Larger than ' . \local_aiintegration\tools\documents::MAX_FILE_BYTES . ' bytes.';
+            } else {
+                $text = \local_aiintegration\tools\documents::text($found);
+                $reason = $text === null ? 'The text of this document could not be read.' : null;
+            }
+        } else if (strpos($type, 'text/') !== 0 && !in_array($type, self::TEXT_TYPES, true)) {
+            $reason = 'Not a format this tool can read.';
         } else if ($size > self::MAX_BYTES) {
             $reason = 'Larger than ' . self::MAX_BYTES . ' bytes.';
         } else {

@@ -49,7 +49,7 @@ final class security_test extends mcp_testcase {
         'moodle_list_categories', 'moodle_search_users', 'moodle_list_calendar_events', 'moodle_list_learning_plans',
         'moodle_get_job_status', 'moodle_create_course', 'moodle_run_bulk', 'moodle_send_message',
         'moodle_get_courses_report', 'moodle_create_calendar_event', 'moodle_create_user', 'moodle_update_user',
-        'moodle_restore_course'];
+        'moodle_restore_course', 'moodle_create_learning_plan', 'moodle_get_site_summary', 'moodle_list_backup_files'];
 
     /** @var string[] Changes Moodle itself lets students make in a default course. */
     private const STUDENTS_MAY = ['moodle_post_forum_discussion', 'moodle_reply_forum_post', 'moodle_add_glossary_entry',
@@ -146,6 +146,9 @@ final class security_test extends mcp_testcase {
                 'issuerurl' => 'https://x.invalid',
                 'type' => 2, 'courseid' => $id, 'status' => 1, 'messagesubject' => 'x', 'message' => 'x']),
             'backup_job_id' => 99999999,
+            'item_id' => 99999999,
+            'chapter_id' => 99999999,
+            'cohort_id' => 99999999,
             'competency_id' => 99999999,
             'category_id' => (int) $this->course->category,
         ];
@@ -168,6 +171,7 @@ final class security_test extends mcp_testcase {
                 // The activity type the tool is about.
                 $arguments[$property] = match (true) {
                     str_contains($name, 'assignment') => $this->targets['assign_cmid'],
+                    str_contains($name, 'activity_item') => $this->targets['book_cmid'],
                     str_contains($name, 'file') => $this->targets['folder_cmid'],
                     default => $this->targets['cmid'],
                 };

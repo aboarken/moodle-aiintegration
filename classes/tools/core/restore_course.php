@@ -18,6 +18,7 @@ namespace local_aiintegration\tools\core;
 
 use local_aiintegration\auth\identity;
 use local_aiintegration\execution\plan;
+use local_aiintegration\execution\tool_exception;
 use local_aiintegration\execution\tool_result;
 use local_aiintegration\registry\write_tool;
 use local_aiintegration\tools\content;
@@ -43,12 +44,14 @@ class restore_course extends write_tool {
 
     #[\Override]
     public function description(): string {
-        return 'Restores a course backup into a new, hidden course. The backup must be one the current user made earlier '
-            . 'with moodle_backup_course; give the id of that finished job. The restore runs in the background and can '
-            . 'take minutes; this tool returns a job id, and moodle_get_job_status reports the new course when it is '
-            . 'done. Sections, activities and settings are restored, without students or their work. To reuse a course '
-            . 'that still exists, moodle_copy_course is simpler. Backup files uploaded to Moodle by other means cannot '
-            . 'be restored here. Requires permission to restore and to create courses in the target category.';
+        return 'Restores a course backup into a new, hidden course. The backup is either one the current user made with '
+            . 'moodle_backup_course (give the id of that finished job), or a backup file that is already in Moodle, in the '
+            . 'user\'s private backup area or the backup area of a course they may restore (give its id from '
+            . 'moodle_list_backup_files). The restore runs in the background and can take minutes; this tool returns a '
+            . 'job id, and moodle_get_job_status reports the new course when it is done. Sections, activities and '
+            . 'settings are restored, without students or their work. To reuse a course that still exists, '
+            . 'moodle_copy_course is simpler. Requires permission to restore and to create courses in the target '
+            . 'category.';
     }
 
     #[\Override]
@@ -77,14 +80,16 @@ class restore_course extends write_tool {
             'type' => 'object',
             'properties' => [
                 'backup_job_id' => ['type' => 'integer', 'minimum' => 1,
-                    'description' => 'Job id of a finished backup made with moodle_backup_course.'],
+                    'description' => 'Job id of a finished backup made with moodle_backup_course. Give this or backup_file_id.'],
+                'backup_file_id' => ['type' => 'integer', 'minimum' => 1,
+                    'description' => 'Instead: id of a backup file from moodle_list_backup_files.'],
                 'full_name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 254,
                     'description' => 'Full name of the new course.'],
                 'short_name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100,
                     'description' => 'Short name of the new course. Must not be used by another course.'],
                 'category_id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Category for the new course.'],
             ],
-            'required' => ['backup_job_id', 'full_name', 'short_name', 'category_id'],
+            'required' => ['full_name', 'short_name', 'category_id'],
             'additionalProperties' => false,
         ];
     }
@@ -104,8 +109,13 @@ class restore_course extends write_tool {
 
     #[\Override]
     public function plan(array $arguments, identity $identity): plan {
+        if (isset($arguments['backup_job_id']) === isset($arguments['backup_file_id'])) {
+            throw new tool_exception('invalid_arguments', 'Invalid arguments: give exactly one of backup_job_id and '
+                . 'backup_file_id.');
+        }
         $params = [
-            'backup_job_id' => (int) $arguments['backup_job_id'],
+            'backup_job_id' => (int) ($arguments['backup_job_id'] ?? 0),
+            'backup_file_id' => (int) ($arguments['backup_file_id'] ?? 0),
             'full_name' => content::name($arguments['full_name'], 'full_name'),
             'short_name' => content::name($arguments['short_name'], 'short_name'),
             'category_id' => (int) $arguments['category_id'],

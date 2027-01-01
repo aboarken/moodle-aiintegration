@@ -45,10 +45,11 @@ class add_quiz_question extends write_tool {
 
     #[\Override]
     public function description(): string {
-        return 'Creates one question and adds it to the end of a quiz. Five kinds are supported: multichoice (give '
+        return 'Creates one question and adds it to the end of a quiz. Six kinds are supported: multichoice (give '
             . '"choices", marking which are correct; one correct choice makes a single-answer question, several make a '
             . 'multiple-answer one), truefalse (give "correct_answer"), shortanswer (give "accepted_answers"), '
-            . 'numerical (give "correct_number" and optionally "tolerance") and essay '
+            . 'numerical (give "correct_number" and optionally "tolerance"), match (give "pairs" to be matched up) '
+            . 'and essay '
             . '(marked by the teacher). The question is stored in the quiz\'s own question bank. Questions cannot be '
             . 'added once students have attempted the quiz. Other question types, editing and removing questions are '
             . 'done in Moodle. Requires permission to edit the quiz.';
@@ -75,7 +76,8 @@ class add_quiz_question extends write_tool {
             'type' => 'object',
             'properties' => [
                 'quiz_cmid' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Course module id of the quiz.'],
-                'type' => ['type' => 'string', 'enum' => ['multichoice', 'truefalse', 'shortanswer', 'numerical', 'essay']],
+                'type' => ['type' => 'string', 'enum' => ['multichoice', 'truefalse', 'shortanswer', 'numerical', 'match',
+                    'essay']],
                 'name' => ['type' => 'string', 'maxLength' => 255,
                     'description' => 'Short name for the question bank. Defaults to the start of the question.'],
             ] + content::text_arguments('question', 'The question as the student sees it.') + [
@@ -103,6 +105,19 @@ class add_quiz_question extends write_tool {
                 'correct_number' => ['type' => 'number', 'description' => 'For numerical: the correct answer.'],
                 'tolerance' => ['type' => 'number', 'minimum' => 0, 'default' => 0,
                     'description' => 'For numerical: how far from the correct answer still counts as correct.'],
+                'pairs' => [
+                    'type' => 'array', 'minItems' => 2, 'maxItems' => 12,
+                    'description' => 'For match: the items and the answer each one goes with. At least three different answers.',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'item' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 500],
+                            'answer' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
+                        ],
+                        'required' => ['item', 'answer'],
+                        'additionalProperties' => false,
+                    ],
+                ],
                 'general_feedback' => ['type' => 'string', 'maxLength' => 5000,
                     'description' => 'Plain text shown to every student after answering.'],
             ],
@@ -206,6 +221,21 @@ class add_quiz_question extends write_tool {
                 $form['feedback'][] = $html('');
             }
             $summary = array_map(fn($answer) => 'Accepted: ' . $answer, $answers);
+        } else if ($type === 'match') {
+            $pairs = $arguments['pairs'] ?? [];
+            $answers = array_unique(array_map(fn($pair) => trim(clean_param($pair['answer'], PARAM_TEXT)), $pairs));
+            // The matching question type itself insists on two items and three different answers.
+            if (count($pairs) < 2 || count($answers) < 3 || in_array('', $answers, true)) {
+                throw new tool_exception('invalid_arguments', 'Invalid arguments: a match question needs "pairs" with at least '
+                    . 'two items and three different answers.');
+            }
+            $form += ['shuffleanswers' => 1, 'shownumcorrect' => 1, 'correctfeedback' => $html(''),
+                'partiallycorrectfeedback' => $html(''), 'incorrectfeedback' => $html(''), 'noanswers' => count($pairs)];
+            foreach ($pairs as $pair) {
+                $form['subquestions'][] = $html($pair['item']);
+                $form['subanswers'][] = trim(clean_param($pair['answer'], PARAM_TEXT));
+                $summary[] = $pair['item'] . ' -> ' . $pair['answer'];
+            }
         } else if ($type === 'numerical') {
             if (!isset($arguments['correct_number'])) {
                 throw new tool_exception('invalid_arguments', 'Invalid arguments: a numerical question needs "correct_number".');
