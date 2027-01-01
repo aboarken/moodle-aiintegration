@@ -42,7 +42,8 @@ The plugin now has 80 built-in tools; 47 are in toolsets that are on by default,
 - Package links on real sites: Moodle's sample SCORM (385 KB) and H5P (737 KB) packages were downloaded from public
   links and created. Links to this server, private networks, the cloud metadata address and another port were
   refused; a missing file was refused.
-- CI result for this release: see the end of this report.
+- CI: the commit containing these tools passed on all seven jobs (Moodle 4.5, 5.0, 5.1, 5.2 and 5.3; PostgreSQL and
+  MariaDB; PHP 8.1 to 8.4), including PHPUnit, Behat, the code checker and the package build.
 
 ## A security problem found and fixed on the way
 
