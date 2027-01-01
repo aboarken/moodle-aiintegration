@@ -107,3 +107,15 @@ jobs:
           cd moodle
           php "$(find . -path '*/admin/tool/phpunit/cli/init.php' | head -n 1)"
           vendor/bin/phpunit --testsuite local_aiexample_testsuite
+
+      - name: Attendance reference adapter works with the real Attendance plugin
+        # The Attendance plugin publishes a branch for these Moodle versions; the adapter was written against them.
+        if: ${{ !cancelled() && (matrix.moodle == 'MOODLE_405_STABLE' || matrix.moodle == 'MOODLE_503_STABLE') }}
+        run: |
+          plugindir=$(dirname "$(find moodle -path '*/local/aiintegration/version.php' | head -n 1)")
+          moddir=$(dirname "$(find moodle -path '*/mod/assign/version.php' | head -n 1)")/..
+          git clone --depth 1 --branch ${{ matrix.moodle }} https://github.com/danmarsden/moodle-mod_attendance.git "$moddir/attendance"
+          cp -r "$plugindir/examples/local_aiattendance" "$plugindir/../aiattendance"
+          cd moodle
+          php "$(find . -path '*/admin/tool/phpunit/cli/init.php' | head -n 1)"
+          vendor/bin/phpunit --testsuite local_aiattendance_testsuite
