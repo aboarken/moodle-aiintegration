@@ -136,9 +136,10 @@ class confirmation {
                 'denied'
             );
         }
-        // Claim it atomically, so that two simultaneous calls cannot both go ahead.
+        // Claim it atomically, so that two simultaneous calls cannot both go ahead. The preview, which can quote what
+        // is about to be sent or stored, is not kept once it has served its purpose.
         $DB->execute(
-            'UPDATE {' . self::TABLE . '} SET timeused = :now WHERE id = :id AND timeused = 0',
+            'UPDATE {' . self::TABLE . "} SET timeused = :now, preview = '' WHERE id = :id AND timeused = 0",
             ['now' => time(), 'id' => $record->id]
         );
         if ($DB->get_field(self::TABLE, 'timeused', ['id' => $record->id]) == 0) {
@@ -178,6 +179,9 @@ class confirmation {
             return false;
         }
         $DB->set_field(self::TABLE, 'approved', $approve ? self::APPROVED : self::REJECTED, ['id' => $record->id]);
+        if (!$approve) {
+            $DB->set_field(self::TABLE, 'preview', '', ['id' => $record->id]);
+        }
         \local_aiintegration\audit\logger::log([
             'eventtype' => $approve ? 'confirmation_approved' : 'confirmation_rejected',
             'userid' => $userid,
@@ -189,13 +193,13 @@ class confirmation {
     }
 
     /**
-     * Delete confirmations that expired more than a day ago.
+     * Delete confirmations that have expired. An id that is gone is refused exactly like one that was used.
      *
      * @return int Number deleted.
      */
     public static function cleanup(): int {
         global $DB;
-        $params = ['cutoff' => time() - DAYSECS];
+        $params = ['cutoff' => time()];
         $count = $DB->count_records_select(self::TABLE, 'timeexpires < :cutoff', $params);
         $DB->delete_records_select(self::TABLE, 'timeexpires < :cutoff', $params);
         return $count;

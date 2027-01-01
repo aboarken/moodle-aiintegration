@@ -38,9 +38,18 @@ class logger {
         'duration' => 0, 'ip' => 45, 'client' => 255, 'argsummary' => -1,
     ];
 
-    /** @var string Argument names whose values are never recorded. */
+    /** @var string Argument names whose numeric values are never recorded. */
     private const SENSITIVE = '/token|secret|password|passwd|credential|authori[sz]ation|content|body|text|message|'
         . 'description|summary|intro|feedback|grade|answer|file|data/i';
+
+    /**
+     * @var string The only argument names whose text is recorded: short labels that say what was acted on.
+     *
+     * Everything else that is text (content, messages, feedback, questions, and any argument this list does not
+     * know, including those of third-party tools) is recorded as its length only.
+     */
+    private const LABELS = '/^(query|name|full_name|short_name|id_number|name_contains|file_name|type|tool|status|'
+        . 'visibility|role|scope|group_mode|from|to|[a-z_]*_format|[a-z_]*_date)$/';
 
     /**
      * Write an audit record. Security events are always recorded; tool calls only when auditing is enabled.
@@ -90,7 +99,7 @@ class logger {
                 $summary[$name] = preg_match(self::SENSITIVE, $name) ? '[number]' : $value;
             } else if (is_string($value)) {
                 $length = \core_text::strlen($value);
-                if (preg_match(self::SENSITIVE, $name) || $length > 100) {
+                if (!preg_match(self::LABELS, $name) || $length > 100) {
                     $summary[$name] = '[string:' . $length . ']';
                 } else {
                     $summary[$name] = clean_param($value, PARAM_TEXT);

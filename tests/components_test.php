@@ -127,6 +127,10 @@ final class components_test extends \advanced_testcase {
             'password' => 'hunter2',
             'ids' => [1, 2, 3],
             'nothing' => null,
+            'question' => 'What is 2 + 2?',
+            'remark' => 'Was ill',
+            'anything_else' => 'x',
+            'start_date' => '2030-01-01T00:00:00Z',
         ]), true);
         $this->assertSame([
             'course_id' => 12,
@@ -140,6 +144,10 @@ final class components_test extends \advanced_testcase {
             'password' => '[string:7]',
             'ids' => '[array:3]',
             'nothing' => null,
+            'question' => '[string:14]',
+            'remark' => '[string:7]',
+            'anything_else' => '[string:1]',
+            'start_date' => '2030-01-01T00:00:00Z',
         ], $summary);
     }
 
