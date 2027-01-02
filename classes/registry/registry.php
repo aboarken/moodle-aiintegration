@@ -134,6 +134,14 @@ class registry {
         \local_aiintegration\tools\core\update_user::class,
         \local_aiintegration\tools\core\assign_role::class,
         \local_aiintegration\tools\core\unassign_role::class,
+        \local_aiintegration\tools\core\list_activity_items::class,
+        \local_aiintegration\tools\core\delete_activity_item::class,
+        \local_aiintegration\tools\core\update_book_chapter::class,
+        \local_aiintegration\tools\core\list_backup_files::class,
+        \local_aiintegration\tools\core\list_cohorts::class,
+        \local_aiintegration\tools\core\add_cohort_enrolment::class,
+        \local_aiintegration\tools\core\create_learning_plan::class,
+        \local_aiintegration\tools\core\get_site_summary::class,
     ];
 
     /** @var string The toolset that is always available. */

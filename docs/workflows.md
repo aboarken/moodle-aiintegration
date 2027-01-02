@@ -166,6 +166,21 @@ Tools: `moodle_backup_course`, `moodle_get_job_status`, `moodle_restore_course`.
 Tools: `moodle_create_user` (Moodle emails her a password), `moodle_enrol_user`. Related: `moodle_update_user` to
 suspend an account, `moodle_assign_role` and `moodle_unassign_role` for people already in a course.
 
+## 23. Tidy up an activity (Run, script; needs "More activity types")
+
+> Show me the chapters of the field guide. Rewrite the one on mammals, and delete the chapter on birds.
+
+Tools: `moodle_list_activity_items`, `moodle_update_book_chapter`, `moodle_delete_activity_item` (previewed; it says
+what else goes with the chapter). The same two tools list and remove lesson pages, survey questions, database fields
+and glossary entries.
+
+## 24. Enrol a whole class (automated test only; needs "Course administration")
+
+> Enrol Year 9 in Biology 101.
+
+Tools: `moodle_list_cohorts`, `moodle_add_cohort_enrolment` (previewed). People added to the cohort later are enrolled
+by Moodle itself.
+
 ## What an assistant will be refused
 
 - Anything in a course the user is not in: the answer is the same as for a course that does not exist.

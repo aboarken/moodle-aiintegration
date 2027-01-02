@@ -34,19 +34,25 @@ class restore_course {
     /**
      * Check a request to restore, for the current user. Changes nothing.
      *
-     * @param array $params backup_job_id, full_name, short_name, category_id.
+     * @param array $params backup_job_id or backup_file_id, and full_name, short_name, category_id.
      * @return array [\stored_file the backup, \core_course_category the target category]
      * @throws tool_exception When the request cannot be carried out by this user.
      */
     public static function check(array $params): array {
         global $DB, $USER;
 
-        $job = manager::get_for_user((int) $params['backup_job_id'], (int) $USER->id);
-        $result = $job && $job->type === 'backup_course' && $job->status === 'done' ? json_decode($job->result, true) : null;
-        $file = $result && !empty($result['file_id']) ? get_file_storage()->get_file_by_id((int) $result['file_id']) : false;
+        $file = false;
+        if (!empty($params['backup_file_id'])) {
+            $file = self::accessible_file((int) $params['backup_file_id']);
+        } else if (!empty($params['backup_job_id'])) {
+            $job = manager::get_for_user((int) $params['backup_job_id'], (int) $USER->id);
+            $result = $job && $job->type === 'backup_course' && $job->status === 'done' ? json_decode($job->result, true) : null;
+            $file = $result && !empty($result['file_id']) ? get_file_storage()->get_file_by_id((int) $result['file_id']) : false;
+        }
         if (!$file) {
-            throw new tool_exception('backup_not_found', 'There is no finished backup with that job id, or its file is no '
-                . 'longer there. Make one with moodle_backup_course and wait until it is done.', 'denied');
+            throw new tool_exception('backup_not_found', 'There is no such backup that you can restore: no finished backup job '
+                . 'with that id, and no backup file with that id in your private backup area or in the backup area of a '
+                . 'course you may restore.', 'denied');
         }
         $category = \core_course_category::get((int) $params['category_id'], IGNORE_MISSING);
         $context = $category ? $category->get_context() : null;
@@ -61,6 +67,40 @@ class restore_course {
                 . '".');
         }
         return [$file, $category];
+    }
+
+    /**
+     * A course backup file the current user may restore from, by file id.
+     *
+     * That is a file in the user's own private backup area, or in the backup area of a course they can enter and
+     * may restore. Anything else, including a file that does not exist, gives false.
+     *
+     * @param int $fileid File id.
+     * @return \stored_file|false
+     */
+    public static function accessible_file(int $fileid) {
+        global $USER;
+
+        $file = get_file_storage()->get_file_by_id($fileid);
+        if (!$file || $file->is_directory() || strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION)) !== 'mbz') {
+            return false;
+        }
+        $context = \context::instance_by_id($file->get_contextid(), IGNORE_MISSING);
+        if (!$context) {
+            return false;
+        }
+        if ($file->get_component() === 'user' && $file->get_filearea() === 'backup') {
+            return $context->contextlevel == CONTEXT_USER && $context->instanceid == $USER->id ? $file : false;
+        }
+        if ($file->get_component() === 'backup' && $file->get_filearea() === 'course' && $context->contextlevel == CONTEXT_COURSE) {
+            try {
+                \local_aiintegration\permission\engine::require_course_access((int) $context->instanceid);
+            } catch (tool_exception $e) {
+                return false;
+            }
+            return has_capability('moodle/restore:restorecourse', $context) ? $file : false;
+        }
+        return false;
     }
 
     /**

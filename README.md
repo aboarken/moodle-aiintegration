@@ -8,8 +8,9 @@ It is a Moodle local plugin. It turns the Moodle site into a server for the
 [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), the open standard that AI assistants use to reach
 outside tools. Nothing runs outside Moodle, and the plugin contacts no AI service itself.
 
-**Status: beta, release 0.9.0.** It is tested on development sites with Moodle 4.5 LTS to 5.3. It has not yet run on a
-production site or behind Apache or nginx. Read [What is not covered](#what-is-not-covered) before relying on it.
+**Release 1.0.0.** It is tested with Moodle 4.5 LTS to 5.3 in CI and on development sites. It has not yet run on a
+production site or behind Apache or nginx, and it has had no independent security review. Read
+[What is not covered](#what-is-not-covered) before relying on it, and try it on a staging copy of your site first.
 
 ## Contents
 
@@ -56,7 +57,7 @@ production site or behind Apache or nginx. Read [What is not covered](#what-is-n
 
 ## What an assistant can do
 
-There are 105 built-in tools, grouped into toolsets that an administrator switches on and off.
+There are 113 built-in tools, grouped into toolsets that an administrator switches on and off.
 
 **On by default** (47 tools):
 
@@ -69,16 +70,16 @@ There are 105 built-in tools, grouped into toolsets that an administrator switch
 | Grades, Calendar, Completion | Read the gradebook, calendar events, activity and course completion |
 | Bulk changes | One change applied to up to 20 items, previewed as a whole |
 
-**Off until an administrator enables them** (58 tools):
+**Off until an administrator enables them** (66 tools):
 
 | Toolset | Examples |
 |---|---|
 | Grading and assessment | Read and grade assignment submissions, set gradebook grades, quiz results, gradebook categories and items |
 | More activity types | Quiz with questions, Book, Choice, Glossary, Lesson, Feedback, Database, Wiki, Workshop, H5P, SCORM, IMS |
-| Course backup, copy and restore | Back up a course, copy it into a new one, restore your own backup |
+| Course backup, copy and restore | Back up a course, copy it into a new one, restore a backup |
 | Competencies and learning plans | Read them, link competencies to a course, rate students |
-| Course logs | The course's Logs report |
-| Course administration | Groupings, calendar events, enrolment methods, awarding badges |
+| Course logs and site summary | The course's Logs report; site-wide figures |
+| Course administration | Groupings, calendar events, enrolment methods including cohort sync, awarding badges |
 | User accounts and roles | Create, update and suspend accounts; give and take away roles in a course |
 
 The complete list, with the Moodle function each tool uses and how each was tested, is in the
@@ -195,7 +196,8 @@ service functions, but that has not been tried.
 - **Most assistants.** Only Claude Code and the MCP SDK client have been connected.
 - **Independent security review.** There has been none.
 - **Authoring H5P or SCORM content.** The plugin places existing packages in a course; it does not write them.
-- **Reading PDF and Office files.** Only text files are returned.
+- **Reading PDF files, spreadsheets and older Office formats.** Text files and Word, PowerPoint and OpenDocument
+  documents are read.
 - **Editing most content after it was added**, and the settings of the "more activity types".
 - **Role definitions, capability overrides, passwords and deleting accounts.** Left out on purpose.
 - **Question bank management, lesson branching, creating badges and competencies, certificates, site-wide reports.**
@@ -204,7 +206,7 @@ The [support matrix](docs/support-matrix.md) has the full list with reasons.
 
 ## How it was tested
 
-- 168 PHPUnit tests and 7 Behat scenarios, run in GitHub Actions on Moodle 4.5, 5.0, 5.1, 5.2 and 5.3, with PostgreSQL
+- 174 PHPUnit tests and 7 Behat scenarios, run in GitHub Actions on Moodle 4.5, 5.0, 5.1, 5.2 and 5.3, with PostgreSQL
   and MariaDB and PHP 8.1 to 8.4, together with Moodle's code checker, PHPDoc checker and plugin validation.
 - Two sweeps call every tool with the same attack, as a teacher of another course and as a student, and require a
   refusal that reveals nothing and leaves 37 database tables unchanged. A tool added later is covered automatically.

@@ -1,6 +1,6 @@
 # Security and threat model
 
-Status: current for release 0.9.0. Every mitigation listed as implemented has an automated test, named in the last
+Status: current for release 1.0.0. Every mitigation listed as implemented has an automated test, named in the last
 column. The results of running them, and of the manual checks, are in the
 [security test report](security-test-report.md).
 
@@ -60,6 +60,9 @@ column. The results of running them, and of the manual checks, are in the
 | Privilege escalation through role assignment | Only roles Moodle lets the caller assign in that course, only to people already in it; nobody removes their own roles; role definitions and capability overrides are not exposed at all. | Implemented | `user_admin_test::test_roles` |
 | Opening a course to the world | Adding self enrolment and switching enrolment methods are confirmed, the preview says who can join or who loses access, and the enrolment key is never returned, logged or kept in a preview. | Implemented | `course_admin_test::test_enrolment_methods` |
 | Restoring someone else's backup, or user data | Only a backup the same user made through the plugin; restored into a new hidden course, with the "users" setting off; permission is checked again when the job runs. | Implemented | `advanced_test::test_restore_course` |
+| A hostile office document | The reader never unpacks an archive to disk and never parses its XML, so entities and external references are not resolved; it reads at most 20 MB of declared content from a file of at most 10 MB and returns at most 100,000 characters, as data. | Implemented | `more_features_test::test_office_documents` |
+| Removing content that is not one's own | An item has to belong to the activity named and be visible to the caller; removal needs the module's own editing permission, and for glossary entries the module's own rule (author or manager); always confirmed. | Implemented | `more_features_test::test_pieces_inside_activities` |
+| Restoring from a file one should not have | Only a `.mbz` file in the caller's private backup area, or in the backup area of a course they can enter and may restore; anything else is reported as not existing. | Implemented | `more_features_test::test_restore_from_a_backup_file` |
 | A package that cannot be played left in a course | SCORM packages are validated before anything is created; an H5P activity whose package Moodle cannot deploy is removed again and reported. | Implemented | `activity_types_test::test_scorm`, `test_h5p` |
 | One tool forgotten when the others were secured | Two sweeps call every built-in tool with the same attack: as a teacher of another course, and as a student of the course. Each call must be refused with a neutral answer and leave 37 database tables unchanged. A tool added later is covered automatically. | Implemented | `security_test::test_no_tool_reaches_into_a_course_the_user_is_not_in`, `test_a_student_cannot_change_the_course_through_any_tool` |
 | Acting as someone else through arguments, headers or metadata | Identity comes only from the credential. Unknown arguments are rejected; user-naming headers, cookies and `_meta` fields are ignored. | Implemented | `security_test::test_the_caller_cannot_name_another_user_as_the_actor` |

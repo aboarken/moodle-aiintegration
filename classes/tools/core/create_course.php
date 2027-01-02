@@ -79,7 +79,7 @@ class create_course extends write_tool {
                     'description' => 'Short name, unique on the site, for example BIO101-2027.'],
                 'category_id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Id of the category to create it in.'],
             ] + content::text_arguments('summary', 'Optional course summary.') + [
-                'format' => ['type' => 'string', 'enum' => ['topics', 'weeks'], 'default' => 'topics',
+                'format' => ['type' => 'string', 'enum' => ['topics', 'weeks', 'social'], 'default' => 'topics',
                     'description' => 'topics: sections by topic. weeks: one section per week from the start date.'],
                 'number_of_sections' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 52, 'default' => 4,
                     'description' => 'How many sections to create besides the general one.'],
