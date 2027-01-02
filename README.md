@@ -8,8 +8,9 @@ It is a Moodle local plugin. It turns the Moodle site into a server for the
 [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), the open standard that AI assistants use to reach
 outside tools. Nothing runs outside Moodle, and the plugin contacts no AI service itself.
 
-**Status: beta, release 0.10.0.** It is tested on development sites with Moodle 4.5 LTS to 5.3. It has not yet run on a
-production site or behind Apache or nginx. Read [What is not covered](#what-is-not-covered) before relying on it.
+**Release 1.0.0.** It is tested with Moodle 4.5 LTS to 5.3 in CI and on development sites. It has not yet run on a
+production site or behind Apache or nginx, and it has had no independent security review. Read
+[What is not covered](#what-is-not-covered) before relying on it, and try it on a staging copy of your site first.
 
 ## Contents
 

@@ -1,8 +1,9 @@
 # Changes
 
-## 0.10.0 (beta)
+## 1.0.0
 
-8 new tools (113 in total), all in toolsets that are off until an administrator enables them.
+The first release marked stable. It has 113 built-in tools; compared with 0.9.0 it adds 8, all in toolsets that are off
+until an administrator enables them.
 
 - List what an activity contains (book chapters, lesson pages, feedback questions, database fields, glossary entries)
   and remove one of them; change a book chapter.
@@ -13,6 +14,10 @@
 - List the backup files one can restore from, and restore from one of them.
 - A summary of site figures for people who may view site reports.
 - The social course format, where the site has it enabled.
+- Releases are published as normal GitHub releases, so the repository shows the latest one.
+
+Tested in CI on Moodle 4.5, 5.0, 5.1, 5.2 and 5.3 and on development sites. Not yet run on a production site or behind
+Apache or nginx, and not independently reviewed: try it on a staging copy of your site first.
 
 ## 0.9.0 (beta)
 

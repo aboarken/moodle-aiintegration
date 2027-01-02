@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated for release 0.10.0. "Tested" means the automated tests pass on that Moodle version.
+Last updated for release 1.0.0. "Tested" means the automated tests pass on that Moodle version.
 
 ## Moodle versions
 

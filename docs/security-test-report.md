@@ -1,6 +1,6 @@
 # Security test report
 
-Release 0.10.0. This report says what was tested against the [threat model](security.md), how, and with what result.
+Release 1.0.0. This report says what was tested against the [threat model](security.md), how, and with what result.
 It was written by the same party that wrote the code. It is not an independent audit or a penetration test, and it
 should not be read as one.
 

@@ -1,6 +1,6 @@
 # Security and threat model
 
-Status: current for release 0.10.0. Every mitigation listed as implemented has an automated test, named in the last
+Status: current for release 1.0.0. Every mitigation listed as implemented has an automated test, named in the last
 column. The results of running them, and of the manual checks, are in the
 [security test report](security-test-report.md).
 

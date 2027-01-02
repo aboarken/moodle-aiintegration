@@ -1,4 +1,4 @@
-# Report: more of the remaining features (release 0.10.0)
+# Report: more of the remaining features (release 1.0.0)
 
 A further pass over the list of things the support matrix named as not available.
 
