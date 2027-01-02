@@ -76,15 +76,21 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         run: |
           release="${{ steps.version.outputs.release }}"
-          prerelease=""
-          if grep -q "MATURITY_ALPHA\|MATURITY_BETA\|MATURITY_RC" version.php; then
-            prerelease="--prerelease"
+          # A normal release, so that it shows as the repository's latest release. Anything that is not yet
+          # marked stable in version.php says so in its title and notes instead.
+          label=""
+          note=""
+          if grep -q "MATURITY_ALPHA" version.php; then label=" (alpha)"; note="an alpha release"; fi
+          if grep -q "MATURITY_BETA" version.php; then label=" (beta)"; note="a beta release"; fi
+          if grep -q "MATURITY_RC" version.php; then label=" (release candidate)"; note="a release candidate"; fi
+          if [ -n "$note" ]; then
+            printf '\nThis is %s: tested on development sites, not yet recommended for production.\n' "$note" >> notes.md
           fi
           gh release create "${{ steps.version.outputs.tag }}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "AI Integration (MCP) $release" \
+            --title "AI Integration (MCP) $release$label" \
             --notes-file notes.md \
-            $prerelease \
+            --latest \
             "dist/local_aiintegration-$release.zip" \
             "dist/local_aiintegration-$release.zip.sha256"
